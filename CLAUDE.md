@@ -31,12 +31,13 @@ from local preparation. Site release v1.1.3 retains specification v1.1.1.
 - `worker/` — a separate Cloudflare Worker (Wrangler, `type: module`) for newsletter
   signup (Resend, double opt-in) and assessment-artifact delivery, backed by D1.
 - Tests: Node's built-in `node --test` (no Jest/Mocha).
-- CI: `.github/workflows/pages.yml` locally prepares Node 26 and Python 3.12 tests
-  for pull requests and main pushes. Its main-only Pages deployment depends on
-  root, Worker and SHACL runtime suites. See README for SHACL test setup. This
-  workflow has not been pushed or executed remotely.
-  Before publishing, reconcile Pages source and required-check settings; see
-  `audits/2026-10-26-low-remediation.md` for the legacy branch-source gap.
+- CI: `.github/workflows/pages.yml` runs Node 26 and Python 3.12 tests for pull
+  requests and main pushes. Its main-only Pages deployment depends on root, Worker
+  and SHACL runtime suites and on required-reviewer approval in the `github-pages`
+  environment. See README for SHACL test setup. Pages reports `build_type: workflow`
+  as of 2026-11-30; main has no ruleset-required checks. See
+  `audits/2026-11-30-source-runtime-reconciliation.md` for current source versus
+  runtime state.
 
 ## Directory layout
 
@@ -103,9 +104,12 @@ npm test                         # node --test
 
 ## Outstanding / known gaps
 
-- Pages was last observed using legacy main `/docs` publication, which can bypass
-  the locally prepared Actions test dependency. Switching its source and requiring
-  the test check remain separate external configuration work, not performed here.
+- Merged PR #1 source (hardened Worker delivery, matching privacy and terms copy)
+  is not live. The 2026-10-27 Pages deploy approval expired unapproved; the site
+  still serves the 2026-10-11 build, and Worker revision and D1 schema are
+  unverified since 2026-10-27. Pages publication waits for Worker activation per
+  `audits/2026-10-27-privacy-and-rollout-plan.md`. See
+  `audits/2026-11-30-source-runtime-reconciliation.md`.
 - Recalibration of pre-assessment likelihood tables triggers at "first 100
   completions" and annually thereafter (see `INTENT.md`). Passive since 2026-09-22;
   do not drive completions to reach it.
