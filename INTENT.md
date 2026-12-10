@@ -9,6 +9,8 @@ tags: [intent, strategy, ai-posture, standards]
 
 # AI Posture INTENT
 
+Project status: Inactive (repostatus.org), as of 2026-12-10.
+
 Strategy for the AI Posture framework and the aiposture.org canonical home. Scoped to the open spec, its existing reference materials (including the experimental pre-assessment), and surrounding materials. Subscribes to portfolio-level working hypotheses (see https://github.com/snapsynapse/paice-foundation/blob/main/INTENT.md).
 
 ## Purpose
