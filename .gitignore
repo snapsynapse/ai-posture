@@ -28,3 +28,9 @@ handoffs/
 worker/.dev.vars
 worker/.wrangler/
 worker/node_modules/
+
+# --- baseline additions (automated audit 2026-12-10) ---
+.vercel/
+working/
+.playwright-mcp/
+.search-evidence-private/
