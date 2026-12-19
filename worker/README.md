@@ -1,5 +1,7 @@
 # AI Posture Worker
 
+**Retired December 2026. Not deployed.** The newsletter and email delivery were shut down and the deployed Worker, its D1 database and its Resend sender were removed. This directory is kept as reference source for a possible restart; nothing on aiposture.org calls it. The text below describes the service as designed, in its hardened form, which was merged but never deployed. Before reusing it, read [RESTART.md](../RESTART.md): the tooling here pins a development dependency with a known advisory.
+
 Cloudflare Worker backend for AI Posture. Handles newsletter capture (double opt-in) via Resend and assessment-artifact delivery, live at `api.aiposture.org`.
 
 ## Endpoints

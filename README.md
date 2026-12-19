@@ -4,7 +4,7 @@
 
 The Aggregated Intelligence Posture framework. A way to reason about AI readiness across people, infrastructure, and regulation, where the weakest area bounds the whole.
 
-Specification: stable (v1.1.1). Site/documentation release: v1.1.3. The specification is at v1.1.1 with the three-vector set locked and the declaration format published. The landing page, pre-assessment, supporting legal pages, and agent surfaces are live.
+Specification: final at v1.1.1. Site/documentation release: v1.1.4. Development ended on 2026-12-13 and this repository is archived. The site, specification, schemas, criteria, declaration viewer and browser pre-assessment stay online as a reference. To pick the project up again, read [RESTART.md](RESTART.md).
 
 - Canonical site: https://aiposture.org/
 - Specification: [SPEC.md](SPEC.md)
@@ -20,17 +20,21 @@ Specification: stable (v1.1.1). Site/documentation release: v1.1.3. The specific
 
 ## Project status
 
-AI Posture is maintained as a supporting framework within the PAICE.work PBC portfolio, not as a standalone product. The specification, schemas, validator, declaration format, and steward declaration are maintained. The pre-assessment is an experimental estimator; it is not evidence of adoption or validated predictive power. New product development is paused until a concrete application justifies it. See [INTENT.md](INTENT.md).
+AI Posture is a finished supporting framework in the PAICE.work PBC portfolio. It was built to test whether organizations would adopt a shared, weakest-link way of stating AI readiness. The model held up as a way to think and communicate; adoption as a product did not follow, so development stopped and the work is kept as a public reference.
+
+What is here: the specification, schemas, validator, declaration format, criteria, papers, and an experimental browser pre-assessment that is not evidence of adoption or validated predictive power. What is gone: the newsletter and email delivery of estimates, retired in December 2026 with their Cloudflare Worker, database and email sender. The site has no API, database or email service. The only outside service it calls is PostHog, on the pre-assessment page.
+
+Nothing is maintained on a schedule. See [INTENT.md](INTENT.md) for the decision and [RESTART.md](RESTART.md) for what a restart needs.
 
 ## Steward declaration
 
-The owner-reviewed aiposture.org project declaration self-asserts People 1, Infrastructure 3, and Regulation 1. Aggregate: Perceiving (1). Next review: December 5, 2026. Scope is the informational site and pre-assessment, not the entire PAICE.work PBC portfolio.
+Historical. The aiposture.org project declaration, issued September 2026, self-asserted People 1, Infrastructure 3, and Regulation 1. Aggregate: Perceiving (1). Its review date of December 5, 2026 has passed and it will not be reissued, so under the specification it is stale: a historical record and a worked example of the format. Scope was the informational site and pre-assessment, not the entire PAICE.work PBC portfolio. Its evidence page describes an email service since retired.
 
 - [Declaration JSON](docs/.well-known/ai-posture.json)
 - [Evidence and ongoing regulatory review](docs/declaration/index.html)
 - [Validation and delivery record](docs/research/self-declaration-readiness.md)
 
-PAICE.work PBC uses EveryAILaw within the PAICE Legal Graph to follow legislative change and reassess applicability. The declaration is time-stamped; it does not assert exhaustive worldwide coverage, certification, or independent verification. See the [v1.1.2 release](https://github.com/snapsynapse/ai-posture/releases/tag/v1.1.2) for publication details.
+As issued, the declaration described PAICE.work PBC using EveryAILaw within the PAICE Legal Graph to follow legislative change. The declaration is time-stamped; it does not assert exhaustive worldwide coverage, certification, or independent verification. See the [v1.1.2 release](https://github.com/snapsynapse/ai-posture/releases/tag/v1.1.2) for publication details.
 
 ## Who this is for
 
@@ -73,6 +77,9 @@ https://aiposture.org/
 - `.github/ISSUE_TEMPLATE/` - structured intake for spec changes, vector proposals, validation findings, and terminology feedback
 - `tests/` — regression, engine, and data-contract tests for the assessment flow
 - `docs/privacy/`, `docs/terms/` — supporting legal pages
+- `worker/` — retired Cloudflare Worker source for the former newsletter and email delivery; not deployed, kept for reference (see `worker/README.md`)
+- `RESTART.md` — what was shut down and what a restart needs
+- `SECURITY.md` — how to report a security concern
 
 ## Build
 
@@ -115,7 +122,7 @@ To update the spec:
 
 ## Analytics and privacy
 
-The site uses PostHog in cookie-less mode. No cross-session user stitching, no autocapture, no session recording. Event payloads record question identifiers and aggregate posture outcomes only, never answer content. Pre-assessment state persists in `sessionStorage` while the tab is open and is never transmitted during the flow.
+The pre-assessment page uses PostHog in cookie-less mode; no other page loads analytics. No cross-session user stitching, no autocapture, no session recording. Event payloads record question identifiers and aggregate posture outcomes only, never answer content. Pre-assessment state persists in `sessionStorage` while the tab is open and is never transmitted during the flow.
 
 The assessment runtime now treats tracking flags as part of the persisted draft state so reloads and reruns do not double-count or suppress completion events. Stored draft payloads are normalized on load, and malformed steps are dropped rather than trusted.
 
@@ -125,9 +132,9 @@ See the privacy policy for the full posture.
 
 ## Governance
 
-Stewarded by PAICE.work PBC (US public benefit corporation). A transition to an independent steward (PAICE Foundation) is planned.
+Stewarded by PAICE.work PBC (US public benefit corporation).
 
-Contributions from outside the current steward's product line are welcome. The spec does not favor any particular reference implementation.
+The repository is archived, so issues and pull requests are closed. The specification is CC BY 4.0 and the code is MIT; reuse and adaptation are welcome under those licenses. The spec does not favor any particular reference implementation.
 
 ## Research notes
 

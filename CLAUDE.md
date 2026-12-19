@@ -8,28 +8,28 @@ AI Posture is an open framework/specification (the "Aggregated Intelligence Post
 model) for understanding and communicating AI readiness across three vectors —
 People, Infrastructure, Regulation — bounded by the weakest ("minimum-vector" rule).
 
-Existing implementation, maintained but not under active product development: a static
-spec site, an experimental client-side Bayesian pre-assessment, and a small Cloudflare
-Worker backend. Since 2026-09-22 AI Posture is a supporting framework in the PAICE
-portfolio, not a standalone product bet. See `INTENT.md` "Operating posture" and
-"Reopen criteria" before proposing new product work.
+Development ended 2026-12-13. The repository is archived and the site stays online as
+a reference: a static spec site and an experimental client-side Bayesian
+pre-assessment. There is no backend. The newsletter and email delivery were retired in
+December 2026; `worker/` is undeployed reference source. Read `INTENT.md` "Closeout
+decision" and "Reopen criteria", and `RESTART.md`, before proposing any work.
 
 Canonical site: https://aiposture.org/
 Repo: https://github.com/snapsynapse/ai-posture (steward: PAICE.work PBC)
 
 ## Status
 
-The published specification is v1.1.1. Check `SPEC.md` and `CHANGELOG.md` for
-version and release history; inspect Git for current checkout and remote state.
-`ROADMAP.md` tracks remaining work. The steward declaration is owner approved; delivery and outreach remain separate
-from local preparation. Site release v1.1.3 retains specification v1.1.1.
+The specification is final at v1.1.1. Site release v1.1.4 retains specification
+v1.1.1. Check `SPEC.md` and `CHANGELOG.md` for release history; inspect Git for
+checkout and remote state. An archived repository takes no pushes and runs no
+Actions: unarchive first. The steward declaration is historical and is not reissued.
 
 ## Tech stack
 
 - No framework. Static HTML/CSS/JS site under `docs/` (GitHub Pages root), plain
   Node.js build scripts (no bundler, no npm dependencies at repo root).
-- `worker/` — a separate Cloudflare Worker (Wrangler, `type: module`) for newsletter
-  signup (Resend, double opt-in) and assessment-artifact delivery, backed by D1.
+- `worker/` — retired, undeployed Cloudflare Worker source (Wrangler, `type: module`)
+  for the former newsletter signup and artifact delivery. Its tests still run in CI.
 - Tests: Node's built-in `node --test` (no Jest/Mocha).
 - CI: `.github/workflows/pages.yml` runs Node 26 and Python 3.12 tests for pull
   requests and main pushes. Its main-only Pages deployment depends on root, Worker
@@ -79,7 +79,7 @@ from local preparation. Site release v1.1.3 retains specification v1.1.1.
 - New vectors are admitted only against the published admission criteria in
   `INTENT.md` / `SPEC.md` (externally observable artifact, distinct actor-class,
   independent variation, independent constraint under weakest-link).
-- Analytics: PostHog in cookie-less mode only — no autocapture, no session
+- Analytics: PostHog on the pre-assessment page only, in cookie-less mode — no autocapture, no session
   recording, no cross-session stitching; event payloads carry question IDs and
   aggregate outcomes, never answer content.
 
@@ -104,18 +104,19 @@ npm test                         # node --test
 
 ## Outstanding / known gaps
 
-- Merged PR #1 source (hardened Worker delivery, matching privacy and terms copy)
-  is not live. The 2026-10-27 Pages deploy approval expired unapproved; the site
-  still serves the 2026-10-11 build, and Worker revision and D1 schema are
-  unverified since 2026-10-27. Pages publication waits for Worker activation per
-  `audits/2026-10-27-privacy-and-rollout-plan.md`. See
-  `audits/2026-11-30-source-runtime-reconciliation.md`.
-- Recalibration of pre-assessment likelihood tables triggers at "first 100
-  completions" and annually thereafter (see `INTENT.md`). Passive since 2026-09-22;
-  do not drive completions to reach it.
-- Governance transition to an independent steward (PAICE Foundation) is planned but
-  not yet timed.
+- Recalibration of pre-assessment likelihood tables never happened; the "first 100
+  completions" trigger was not reached. Do not drive completions to reach it.
+- No retention purge job ever existed for the retired email features. Close that gap
+  before any restart promises retention again (see `RESTART.md` Level 2).
+- `worker/` tooling pins `ws` 8.21.0 (GHSA-37g9-w4hg-h9qr). Update Wrangler before
+  running `wrangler dev`.
+- No independent steward; the PAICE Foundation transition was never timed.
+- Earlier audits in `audits/` describe a hardened mail rollout that was superseded by
+  retirement. `audits/2026-12-18-inactive-closeout-inventory.md` is the current record.
 
-## Steward declaration updates
+## Steward declaration
 
-Keep `docs/.well-known/ai-posture.json`, the homepage summary, `docs/declaration/`, and discovery links aligned. The approved profile is 1/3/1, next review 2026-12-05. Regulation describes ongoing applicability review through EveryAILaw and the PAICE Legal Graph; do not imply a permanently complete legal map. Public evidence of activity does not itself raise a vector level. Record approval and delivery separately in `docs/research/self-declaration-readiness.md`.
+Historical. Do not change `docs/.well-known/ai-posture.json` or its root mirror, roll
+the review date forward, or alter the 1/3/1 profile. The homepage summary,
+`docs/declaration/`, README and `docs/llms.txt` label it a historical, stale
+declaration. A reissue is a restart decision for the owner (see `RESTART.md` Level 1).

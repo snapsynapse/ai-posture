@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.1.4 release - prepared 2026-12-19
+
+Closeout release. Development ended 2026-12-13; the repository is to be archived after publication. No normative specification, schema, criteria, scoring, likelihood or aggregation change. Specification remains v1.1.1.
+
+- Retired the newsletter signup and email delivery of estimates. Removed the landing-page form, the result-screen delivery form, the shared email prefill, and every call to `api.aiposture.org`. The estimator's local JSON download, copyable summary and print path are unchanged.
+- The Cloudflare Worker, D1 database and Resend sender behind those features are shut down by the steward outside this repository. An operator review found only test records. `worker/` remains as undeployed reference source. The hardened Worker prepared on 2026-10-26 was never deployed.
+- Analytics: PostHog stays on the pre-assessment page with its existing controls. `email_captured` and `delivery_requested` are removed from the event allowlist and the privacy notice; neither was ever recorded.
+- The homepage no longer reads repository metadata from the GitHub API. It shows a static development-ended date.
+- Added a project status section to the homepage and a status line to the pre-assessment page.
+- Steward declaration marked historical on the homepage, evidence page, README and llms.txt. The declaration JSON is unchanged; its 2026-12-05 review date has passed and it will not be reissued.
+- Privacy policy and terms revised to v0.3.0: retired services and past data described, live retention and subscription promises removed, current providers named. The v0.2.0 notices prepared on 2026-10-27 were never published.
+- llms.txt gains a status section and a narrower privacy statement in place of the blanket "No personal identifiers" claim.
+- Added SECURITY.md and RESTART.md. INTENT v0.3.0 records the decision.
+- The assistant guide, its manifest and hash anchor are unchanged.
+
 ## Unreleased local security remediation - 2026-10-26
 
 - Corrected R4: SHACL now requires an in-scope aggregate, checks its optional level name and exact constraining-vector set, and rejects aggregate claims on all-N/A reports. Added a pinned, separate SHACL runtime suite with JavaScript comparison and multi-report coverage, required by the prepared CI test job. No specification, site release or Worker version change.

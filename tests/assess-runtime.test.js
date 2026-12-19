@@ -98,7 +98,7 @@ function loadRuntime(options = {}) {
   const captured = [];
   const window = {
     __AIPostureTestMode: true,
-    posthog: {
+    posthog: options.noAnalytics ? undefined : {
       capture(event, props) {
         captured.push({ event, props });
       }
@@ -418,22 +418,29 @@ test('SEC-004 uncertainty answers never create an in-scope level-zero artifact',
   assert.equal(isValidPayload(artifact), true);
 });
 
-test('SEC-001 post-send storage failure tells the user to check email and prevents a duplicate retry', async () => {
-  const { hooks, root } = loadRuntime({ fetchImpl: async () => ({ ok: false, json: async () => ({ error: 'storage_failed' }) }) });
+test('retired delivery: the result screen offers no email form and makes no network request', () => {
+  const { hooks, root, captured } = loadRuntime();
   hooks.setState(completedState());
   hooks.renderResult();
   const nodes = [];
   function visit(node) { nodes.push(node); node.children.forEach(visit); }
   visit(root);
-  const form = nodes.find(node => node.className === 'delivery-form');
-  const input = form.children.find(node => node.tagName === 'input');
-  const button = form.children.find(node => node.tagName === 'button');
-  input.value = 'fixture@example.org';
-  form.listeners.submit({ preventDefault() {} });
-  await new Promise(resolve => setImmediate(resolve));
-  assert.match(root.textContent, /email was sent.*record could not be saved.*Check your inbox/);
-  assert.equal(button.disabled, true);
-  assert.equal(input.disabled, true);
+  assert.equal(nodes.some(node => node.tagName === 'form'), false);
+  assert.equal(nodes.some(node => node.tagName === 'input'), false);
+  assert.equal(nodes.some(node => /delivery/.test(String(node.className || ''))), false);
+  assert.match(root.textContent, /Download JSON/);
+  assert.match(root.textContent, /Copy summary/);
+  assert.match(root.textContent, /Print or save PDF/);
+  assert.match(root.textContent, /Email delivery was retired/);
+  assert.equal(captured.some(entry => entry.event === 'delivery_requested' || entry.event === 'email_captured'), false);
+});
+
+test('assessment result renders and exports when analytics is unavailable', () => {
+  const { hooks, root } = loadRuntime({ noAnalytics: true });
+  hooks.setState(completedState());
+  hooks.renderResult();
+  assert.match(root.textContent, /Download JSON/);
+  assert.equal(hooks.buildJsonArtifact().type, 'AI Posture Pre-Assessment Result');
 });
 
 test('normalizeState drops malformed stored steps', () => {

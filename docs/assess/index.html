@@ -181,14 +181,6 @@
     .artifact-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0 1.5rem; }
     .artifact-note { font-size: 0.85rem; color: var(--text-muted); margin-top: -0.75rem; margin-bottom: 1.25rem; }
 
-    .delivery { margin: 1.5rem 0; padding: 1rem 1.25rem; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px; }
-    .delivery h3 { margin: 0 0 0.5rem; }
-    .delivery-note { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.85rem; }
-    .delivery-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
-    .delivery-form input[type="email"] { flex: 1 1 240px; min-width: 200px; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
-    .delivery-status { min-height: 1.25em; margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--text-muted); }
-    .delivery-status-error { color: #b91c1c; }
-    .delivery-status-ok { color: #15803d; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
 
     .report { background: #0f1117; color: #e1e4ed; padding: 1rem 1.25rem; border-radius: 8px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.6; overflow-x: auto; white-space: pre; }
@@ -211,7 +203,7 @@
     }
 
     @media print {
-      nav, .progress, footer, .q-actions, .artifact-actions, .artifact-note, .delivery, .not-panel { display: none !important; }
+      nav, .progress, footer, .q-actions, .artifact-actions, .artifact-note, .not-panel { display: none !important; }
       body { background: #fff; color: #111827; }
       main { padding: 0; }
       .container { max-width: none; padding: 0; }
@@ -248,6 +240,7 @@
   <div class="container">
     <h1>Estimate your AI Posture</h1>
     <p>Experimental. Likelihood tables are expert-elicited and not yet calibrated against verified outcomes.</p>
+    <p>Development of AI Posture ended in December 2026. This estimator still works and runs entirely in your browser; results are not stored or emailed. <a href="/#project-status">Project status</a>.</p>
   </div>
 </header>
 
@@ -284,7 +277,7 @@
     capture_pageleave: false,
     save_campaign_params: false,
     before_send: function (event) {
-      var allowed = ['$pageview', 'assessment_started', 'question_answered', 'assessment_completed', 'email_captured', 'delivery_requested', 'pdf_requested', 'handoff_clicked'];
+      var allowed = ['$pageview', 'assessment_started', 'question_answered', 'assessment_completed', 'pdf_requested', 'handoff_clicked'];
       if (!event || allowed.indexOf(event.event) === -1) return null;
       // Person updates are unused with person_profiles: 'never'. They can carry
       // additional initial URLs outside the normal event properties.

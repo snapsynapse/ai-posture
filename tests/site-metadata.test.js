@@ -62,30 +62,22 @@ test('homepage and generated spec page use SPEC.md version', () => {
   );
 });
 
-test('homepage repo-updated date is wired to GitHub pushed_at with static fallback', () => {
+test('homepage shows a static development-ended date and reads no repository metadata', () => {
   assert.match(
     HOME,
-    /<time id="repo-updated" datetime="\d{4}-\d{2}-\d{2}">[A-Z][a-z]+ \d{1,2}, \d{4}<\/time>/,
-    'homepage must include a visible fallback repo-updated date'
+    /<time id="development-ended" datetime="2026-12-13">December 13, 2026<\/time>/,
+    'homepage must state when development ended'
   );
-  assert.equal(
-    HOME.includes('https://api.github.com/repos/snapsynapse/ai-posture'),
-    true,
-    'homepage must refresh visible repo-updated date from GitHub pushed_at'
-  );
-  assert.equal(
-    HOME.includes('repo.pushed_at'),
-    true,
-    'homepage updater must use GitHub pushed_at, not local commit date'
-  );
+  assert.equal(HOME.includes('api.github.com'), false, 'archived site must not call the GitHub API');
+  assert.equal(HOME.includes('repo-updated'), false);
 });
 
 test('sitemap lastmod tracks changed public assessment and legal surfaces', () => {
-  assert.equal(sitemapLastmod('https://aiposture.org/assess/'), '2026-10-27');
+  assert.equal(sitemapLastmod('https://aiposture.org/assess/'), '2026-12-19');
   assert.equal(sitemapLastmod('https://aiposture.org/privacy/'), revisionDate(PRIVACY));
   assert.equal(sitemapLastmod('https://aiposture.org/terms/'), revisionDate(TERMS));
   for (const page of [PRIVACY, TERMS]) {
-    assert.match(page, /<span class="version">v0\.2\.0<\/span>/);
+    assert.match(page, /<span class="version">v0\.3\.0<\/span>/);
   }
 });
 
