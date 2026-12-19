@@ -6,9 +6,13 @@ AI governance is three problems, not one. How effectively your people collaborat
 
 The spec is CC BY 4.0. Reference implementations are MIT. Stewardship and governance are documented in the spec.
 
+## Status
+
+Development ended on 2026-12-13 and the source repository is archived (read-only). The specification is final at v1.1.1. The site, schemas, criteria, declaration viewer and browser pre-assessment remain available. The newsletter and email delivery of estimates were retired in December 2026; the site has no API, database or email service. The steward is PAICE.work PBC.
+
 ## Concepts
 
-- AI Posture (formally Aggregated Intelligence Posture): A framework for combined readiness in human-AI collaboration; the aggregate is the minimum over in-scope vectors. Maintained as a supporting framework, not a standalone product.
+- AI Posture (formally Aggregated Intelligence Posture): A framework for combined readiness in human-AI collaboration; the aggregate is the minimum over in-scope vectors. Kept as a reference framework; no longer under active development.
 - Three vectors (v1.0): People (human-AI collaboration), Infrastructure (agent-readiness of digital presence), Regulation (AI-specific compliance readiness).
 - Five-level maturity model: N/A, Perceiving, Assessing, Integrating, Calibrating, Engineering. Level 0 is a falsifiable scope boundary. A contradicted N/A declaration invalidates the assertion.
 - Constraint rule: AI Posture equals the minimum of the in-scope vector levels. Structural, not a scoring choice. N/A vectors are excluded from the minimum.
@@ -20,7 +24,7 @@ The spec is CC BY 4.0. Reference implementations are MIT. Stewardship and govern
 - Runtime: https://aiposture.org/assess/
 - Shape: Bayesian adaptive. Three openers set scope and prior. Up to five adaptive questions per in-scope vector, stopping early when a level's posterior crosses 0.70.
 - Output: Estimated AI Posture aggregate, per-vector posterior (point estimate with full distribution on hover), constraining vector, evidence checklist per vector.
-- Privacy: Client-side. Answers in sessionStorage. No cookies. Aggregate analytics only (PostHog in cookie-less mode, no autocapture, no session recording). No personal identifiers.
+- Privacy: Client-side. Answers stay in sessionStorage and results are generated in the browser; nothing is submitted or stored server-side. No analytics cookies. The pre-assessment page sends a fixed allowlist of PostHog events (memory-only persistence, no autocapture, no session recording) carrying question identifiers and level outcomes, never answers. No name or email is collected. Session-scoped identifiers and request metadata such as IP address are still processed by the analytics and hosting providers.
 - Labeling: Output is labeled "estimated AI Posture," never "verified" or "assessed."
 
 ## Key files
@@ -36,15 +40,15 @@ The spec is CC BY 4.0. Reference implementations are MIT. Stewardship and govern
 - [Assistant Guide Manifest](https://aiposture.org/.well-known/assistant-guide-manifest.json): GuideCheck Level 4 sidecar manifest
 - [Framework Profile](https://aiposture.org/.well-known/ai-posture-framework.json): machine-readable framework terms, vectors, levels, and key agent resources
 - [Estimate Result Schema](https://aiposture.org/assess/schema/estimate-result.schema.json): JSON Schema for downloadable pre-assessment estimate artifacts
-- [Steward declaration](https://aiposture.org/.well-known/ai-posture.json): owner-reviewed project self-assertion: People 1, Infrastructure 3, Regulation 1; aggregate Perceiving; next review December 5, 2026
-- [Steward evidence](https://aiposture.org/declaration/): owner-approved acknowledgments, scoped infrastructure review, limitations, and ongoing regulatory review
+- [Steward declaration](https://aiposture.org/.well-known/ai-posture.json): historical project self-assertion issued September 2026: People 1, Infrastructure 3, Regulation 1; aggregate Perceiving. Its review date of December 5, 2026 has passed and it will not be reissued; treat it as a stale declaration and a worked example
+- [Steward evidence](https://aiposture.org/declaration/): evidence as issued in September 2026, with a historical-record notice; it describes an email service since retired
 - [Declaration Schema](https://aiposture.org/schema/declaration/v1/ai-posture-declaration.schema.json): JSON Schema for /.well-known/ai-posture.json declarations (v1.1.0+)
 - [Declaration Example](https://aiposture.org/schema/declaration/v1/example.json): a worked self-assertion declaration
 - [Declaration Viewer](https://aiposture.org/check/): fetch, validate, and render any public declaration by URL
 - Declaration assertion basis: `self-estimate` and `self-assertion` are currently accepted. `verified` is reserved and invalid until AI Posture publishes a verification process.
 - [Criterion Registry](https://aiposture.org/criteria/v1/index.json): stable criterion IRIs, one per vector per level 1-5, for EARL test references
 - [EARL Profile](https://aiposture.org/schema/earl/v0/profile.md): W3C EARL 1.0 wire format for verified per-vector assessments (context, shapes, example)
-- [Privacy policy](https://aiposture.org/privacy/): Data handling, retention, cookie-less analytics posture
+- [Privacy policy](https://aiposture.org/privacy/): Data handling, retired email services, cookie-less analytics posture
 - [Terms of service](https://aiposture.org/terms/): License terms (CC BY 4.0 spec, MIT code), warranty disclaimers
 
 ## Positioning and validation
@@ -59,6 +63,6 @@ The spec is CC BY 4.0. Reference implementations are MIT. Stewardship and govern
 
 ## Links
 
-- GitHub: https://github.com/snapsynapse/ai-posture
+- GitHub: https://github.com/snapsynapse/ai-posture (archived, read-only)
 - Homepage: https://aiposture.org/
 - Spec canonical URL: https://aiposture.org/

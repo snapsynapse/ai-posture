@@ -114,63 +114,56 @@
   <div class="container">
     <h1>Privacy policy</h1>
     <p class="meta">
-      <span class="version">v0.2.0</span>
+      <span class="version">v0.3.0</span>
       <span class="sep">&middot;</span>
-      Revision prepared <time datetime="2026-10-27">October 27, 2026</time>
+      Revision prepared <time datetime="2026-12-19">December 19, 2026</time>
       <span class="sep">&middot;</span>
       Effective on publication
       <span class="sep">&middot;</span>
       <a href="https://github.com/snapsynapse/ai-posture/commits/main/docs/privacy/index.html">Revision history</a>
     </p>
 
+    <div class="note">
+      <strong>Current status.</strong> Development of AI Posture ended in December 2026. The update newsletter and email delivery of estimates have been retired, together with the API and database behind them. This site no longer collects email addresses and no longer stores assessment results. See <a href="/#project-status">project status</a>.
+    </div>
+
     <h2>Who we are</h2>
-    <p>aiposture.org is operated by PAICE.work PBC, a US public benefit corporation. The AI Posture framework and pre-assessment are stewarded by PAICE.work PBC under a planned transition to an independent steward (PAICE Foundation). Contact for privacy matters: <a href="mailto:privacy@paice.work">privacy@paice.work</a>.</p>
+    <p>aiposture.org is operated by PAICE.work PBC, a US public benefit corporation and the steward of the AI Posture framework. Contact for privacy matters: <a href="mailto:privacy@paice.work">privacy@paice.work</a>.</p>
 
     <h2>Scope</h2>
-    <p>This policy covers <a href="https://aiposture.org/">aiposture.org</a> and the pre-assessment at <a href="https://aiposture.org/assess/">aiposture.org/assess/</a>. It does not cover third-party sites we link to (for example, the vector reference products: <a href="https://paice.work/">PAICE.work</a>, <a href="https://siteline.to/">Siteline</a>, <a href="https://everyailaw.com/">EveryAILaw</a>, or the <a href="https://paice.substack.com/">PAICE newsletter on Substack</a>).</p>
+    <p>This policy covers <a href="https://aiposture.org/">aiposture.org</a> and the pre-assessment at <a href="https://aiposture.org/assess/">aiposture.org/assess/</a>. It does not cover third-party sites we link to (for example <a href="https://paice.work/">PAICE.work</a>, <a href="https://siteline.to/">Siteline</a> or <a href="https://everyailaw.com/">EveryAILaw</a>).</p>
 
     <h2>What we collect</h2>
 
     <h3>Pre-assessment answers</h3>
-    <p>While you are taking the pre-assessment, your in-progress answers are stored in <code>sessionStorage</code> in your browser. This is not a cookie. It is local to the browser tab, cleared when the tab closes, and never transmitted to us by the assessment itself. No server-side record of your answers is written during the flow.</p>
-
-    <div class="note">
-      <strong>Current status.</strong> Newsletter signup and on-request email delivery of the JSON estimate artifact are live. Native PDF email delivery is not yet shipped &mdash; the browser print-to-PDF path on the result screen is the current way to obtain a PDF. When PDF email delivery ships, this notice will be updated.
-    </div>
+    <p>While you are taking the pre-assessment, your in-progress answers are stored in <code>sessionStorage</code> in your browser. This is not a cookie. It is local to the browser tab, cleared when the tab closes, and never transmitted to us. The result, including the JSON download, the copyable summary and the print view, is generated in your browser and is not sent anywhere.</p>
 
     <h3>Privacy-respecting analytics</h3>
-    <p>We use <a href="https://posthog.com/">PostHog</a> with browser persistence set to memory only, without analytics cookies. Only the following event types may be recorded:</p>
+    <p>We use <a href="https://posthog.com/">PostHog</a> on the pre-assessment page only, with browser persistence set to memory only and without analytics cookies. No other page on this site loads analytics. Only the following event types may be recorded:</p>
     <ul>
       <li><code>$pageview</code> (records the page URL without credentials, query or fragment, and the referrer origin only)</li>
       <li><code>assessment_started</code></li>
       <li><code>question_answered</code> (records the question identifier only, never your answer)</li>
       <li><code>assessment_completed</code> (records per-vector levels and the aggregate estimate, not individual answers)</li>
-      <li><code>email_captured</code> (records that a newsletter email was submitted, not the address)</li>
-      <li><code>delivery_requested</code> (records that an artifact delivery was requested, not the address or the artifact)</li>
-      <li><code>pdf_requested</code></li>
+      <li><code>pdf_requested</code> (records that the browser print view was opened)</li>
       <li><code>handoff_clicked</code> (records the destination URL without credentials, query or fragment)</li>
     </ul>
-    <p>Analytics currently loads only on the pre-assessment page. The landing page loads no analytics, so <code>email_captured</code> and landing-page <code>$pageview</code> events are not currently recorded.</p>
-    <p>PostHog persistence is set to memory only. Identifiers are session-scoped. We do not stitch sessions across visits. Autocapture, session recording, heatmaps, rage-click detection, and automatic pageleave events are disabled. An explicit event filter permits only the event types listed above. Campaign-attribution properties and unused person-profile updates are omitted from outgoing events. SDK session-entry properties are omitted entirely. Before sending any permitted event, we remove credentials, query strings and fragments from current/initial page URLs and handoff URLs, reduce current/initial referrers to their origin, and remove campaign/search properties copied from query values. Invalid or non-web URL values are omitted. URL paths may still contain identifying text; these controls do not make all analytics data anonymous or remove data previously received by PostHog.</p>
+    <p>Identifiers are session-scoped. We do not stitch sessions across visits. Autocapture, session recording, heatmaps, rage-click detection, and automatic pageleave events are disabled. An explicit event filter permits only the event types listed above. Campaign-attribution properties and unused person-profile updates are omitted from outgoing events. SDK session-entry properties are omitted entirely. Before sending any permitted event, we remove credentials, query strings and fragments from current/initial page URLs and handoff URLs, reduce current/initial referrers to their origin, and remove campaign/search properties copied from query values. Invalid or non-web URL values are omitted. URL paths may still contain identifying text; these controls do not make all analytics data anonymous or remove data previously received by PostHog.</p>
 
-    <h3>Completed-assessment record</h3>
-    <p>If you request email delivery of your estimate, we store a per-run record under a random opaque identifier (the &ldquo;run ID&rdquo;). The record contains: timestamp, the JSON artifact (aggregate posture, per-vector levels and posteriors, scope label if you set one, generated-at timestamp), and the delivered-at timestamp. The artifact has no dedicated name or organization field, but a scope label or other accepted text can identify a person, team or organization. For requests handled after the updated delivery service is activated, we do not add the delivery email address or request IP to the assessment record. Separate request-security records are described below.</p>
-    <p>Retention is three years. You may request deletion of a specific record by emailing <a href="mailto:privacy@paice.work">privacy@paice.work</a> with the run ID included in your delivery email.</p>
+    <h3>Hosting</h3>
+    <p>The site is static, hosted on GitHub Pages and served through Cloudflare. Like any web host, those providers receive request metadata such as IP address and user agent in order to serve pages and resist abuse. We do not use that metadata to identify visitors.</p>
 
-    <h3>Email delivery</h3>
-    <p>If you request the JSON artifact by email from the result screen, we use your address solely to deliver the artifact. For new requests handled after the updated delivery service is activated, the delivery email address is not added to the assessment record. We write the record only after the email provider accepts the message; a rejected or failed send creates no assessment record. If saving the record subsequently fails, the email may still arrive, but there may be no saved record for that run ID. We do not use the delivery address for marketing. Earlier service versions could store the delivery address with the assessment artifact. This update does not automatically erase historical records or establish that their addresses have been deleted. You can request deletion using the run ID.</p>
-    <p>To limit email abuse, we keep a keyed hash of the recipient address separately from assessment records for a rolling send cooldown, plus an aggregate hourly sending counter. The recipient identifier is not stored on the assessment record. Expired cooldown identifiers are removed on subsequent sending requests. We also store IP addresses in hourly request-limit buckets; old buckets are removed opportunistically when requests trigger cleanup. These controls are not used for analytics or cross-session analytics tracking.</p>
-
-    <h3>Newsletter signup</h3>
-    <p>If you subscribe to AI Posture updates from the landing page, your email address is stored in our database (Cloudflare D1) to send you those updates. We use double opt-in: you must click a confirmation link before subscription becomes active. Confirmation links expire after 24 hours; subscribe again to obtain a fresh link if yours has expired. Expired pending subscription records are removed on subsequent subscription requests or when their expired confirmation link is used.</p>
-    <p>We use <a href="https://cloudflare.com/">Cloudflare Workers and D1</a> for the API and subscription database, and <a href="https://resend.com/">Resend</a> to deliver subscription emails. Resend receives the recipient address and message contents; see their <a href="https://resend.com/legal/privacy-policy">privacy policy</a>. These service providers process data to operate the service.</p>
-    <p>Subscription data retained: email address, subscription timestamp, confirmation timestamp, and the source of subscription (for example, the landing page). Request IP buckets and recipient cooldown identifiers are stored separately for abuse prevention, as described above.</p>
-    <p>To unsubscribe or request deletion of your subscription record, email <a href="mailto:privacy@paice.work">privacy@paice.work</a> from the subscribed address. We will remove the record within 30 days.</p>
-    <p>The PAICE newsletter on Substack is a separate platform with its own <a href="https://substack.com/privacy">privacy policy</a>; subscribing there is independent of the AI Posture newsletter described above.</p>
+    <h2>Retired services and past data</h2>
+    <p>Until December 2026 this site offered two optional email features: a newsletter signup on the landing page, and email delivery of the JSON estimate from the result screen. They ran on a Cloudflare Worker with a Cloudflare D1 database, and sent mail through Resend. Earlier versions of this policy described the data those features handled: subscriber email addresses, stored estimate artifacts under a random run ID, and abuse-control records including request IP buckets.</p>
+    <p>Both features have been shut down. Before shutdown the operator reviewed the database and found only test records created by the operator. The API, the database and the email-sending configuration were then removed. The earlier commitments to retain assessment records for up to three years, to delete a record on request by run ID, and to remove a subscription within 30 days therefore have no remaining records to apply to.</p>
+    <p>Copies can persist for a limited time in the providers' own recovery systems and logs, under those providers' retention schedules, which we do not control. No newsletter was ever sent to subscribers.</p>
+    <p>If you believe you submitted an email address or requested a delivery and want confirmation that nothing is held, write to <a href="mailto:privacy@paice.work">privacy@paice.work</a>.</p>
 
     <h2>What we do not collect</h2>
     <ul>
-      <li>The assessment configuration does not set analytics cookies. Hosting and service providers also receive request metadata; this is not a guarantee about every provider or edge setting.</li>
+      <li>No email addresses, accounts or contact details.</li>
+      <li>No server-side record of assessment answers or results.</li>
+      <li>The assessment configuration does not set analytics cookies. Hosting providers receive request metadata; this is not a guarantee about every provider or edge setting.</li>
       <li>No cross-session analytics identifiers. No fingerprinting.</li>
       <li>No third-party advertising or retargeting tags.</li>
       <li>No session recording or replay.</li>
@@ -181,24 +174,15 @@
     <h2>How we use data</h2>
     <ul>
       <li>To run the pre-assessment in your browser (sessionStorage only).</li>
-      <li>To deliver artifacts you request by email.</li>
-      <li>To publish aggregate statistics (level distributions, constraining-vector frequencies, trajectory shapes) without attribution to any individual record.</li>
-      <li>To improve the question bank and likelihood tables. Recalibration is described in the published specification.</li>
+      <li>To see, in aggregate, whether the pre-assessment is being used.</li>
     </ul>
     <p>We do not sell data. We do not share data with third parties for their own use. Aggregate statistics may be published openly.</p>
 
     <h2>Legal bases</h2>
-    <p>Where applicable (for example, under GDPR), our legal bases are:</p>
-    <ul>
-      <li>Legitimate interest, for privacy-respecting analytics on the framework's reception.</li>
-      <li>Consent, for any optional email delivery you initiate.</li>
-      <li>Contract performance, for delivering artifacts you request.</li>
-    </ul>
-    <p>The browser-side question flow does not transmit individual answers. Optional email actions, request-security controls and analytics do process data, including email addresses, request IP buckets, session-scoped identifiers and potentially identifying artifact text or URL paths. The rights and safeguards in this policy apply to that processing.</p>
+    <p>Where applicable (for example, under GDPR), our legal basis is legitimate interest, for privacy-respecting analytics on the framework's reception. The browser-side question flow does not transmit individual answers. Analytics does process data, including session-scoped identifiers and URL paths that could contain identifying text. The rights and safeguards in this policy apply to that processing.</p>
 
     <h2>Your rights</h2>
-    <p>Depending on your jurisdiction, you may have rights to access, correct, delete, port, restrict, or object to our use of your data. Where we hold identifiable data about you, you can exercise these by emailing <a href="mailto:privacy@paice.work">privacy@paice.work</a>. We will respond within 30 days.</p>
-    <p>For a stored assessment, include its run ID so we can locate it without relying on a retained delivery address. Statistics that no longer identify a person may not support an individual record lookup.</p>
+    <p>Depending on your jurisdiction, you may have rights to access, correct, delete, port, restrict, or object to our use of your data. Where we hold identifiable data about you, you can exercise these by emailing <a href="mailto:privacy@paice.work">privacy@paice.work</a>. We will respond within 30 days. Analytics data is session-scoped and is not linked to a name or address, so it may not support an individual record lookup.</p>
 
     <h2>Data location and transfers</h2>
     <p>PostHog data may be processed in the United States. PAICE.work PBC is a US entity. Where your jurisdiction requires specific cross-border transfer protections, we apply the strictest of the jurisdictions we operate in.</p>
@@ -207,14 +191,14 @@
     <p>The pre-assessment is not directed at children under 16. We do not knowingly collect data from children.</p>
 
     <h2>Security</h2>
-    <p>The pre-assessment runs client-side in your browser. Static hosting is via GitHub Pages. No backend handles individual answers during the question flow. If you request artifact delivery, the estimate artifact and delivery address are sent to the Cloudflare Worker; Resend receives the address, message and attachment. D1 stores assessment artifacts, newsletter subscription data and separate abuse-control records. The abuse controls use IP buckets and keyed recipient identifiers, not analytics identification.</p>
+    <p>The pre-assessment runs client-side in your browser. Static hosting is via GitHub Pages. There is no backend, API or database behind this site. To report a security concern, see the repository's <a href="https://github.com/snapsynapse/ai-posture/blob/main/SECURITY.md">security policy</a>.</p>
 
     <h2>Changes to this policy</h2>
-    <p>This revision takes effect when published. Its preparation date records the local revision, not proof of publication or service activation. The repository commit history records changes; the published revision identifies the notice in force. If a change affects existing records, we will use an address on file where one exists to notify affected record holders. New assessment records are not linked to a delivery address, so the run ID is the lookup key for requests about those records.</p>
+    <p>This revision takes effect when published. Its preparation date records the local revision, not proof of publication. The repository commit history records changes; the published revision identifies the notice in force. The project is no longer under active development, so further revisions are expected only if what this site does changes.</p>
 
     <h2>Contact</h2>
-    <p>Privacy questions or deletion requests: <a href="mailto:privacy@paice.work">privacy@paice.work</a>.</p>
-    <p>Framework and spec questions: <a href="https://github.com/snapsynapse/ai-posture">github.com/snapsynapse/ai-posture</a>.</p>
+    <p>Privacy questions: <a href="mailto:privacy@paice.work">privacy@paice.work</a>.</p>
+    <p>Framework and spec: <a href="https://github.com/snapsynapse/ai-posture">github.com/snapsynapse/ai-posture</a> (archived, read-only).</p>
   </div>
 </main>
 

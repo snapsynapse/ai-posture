@@ -12,8 +12,8 @@ as a normative spec (`SPEC.md`), a public site (aiposture.org), a client-side
 Bayesian pre-assessment tool, and a machine-readable declaration format
 (`/.well-known/ai-posture.json`).
 
-Steward: PAICE.work PBC (a US public benefit corporation), with a planned transition
-to an independent steward (PAICE Foundation). Spec is CC BY 4.0; reference code is MIT.
+Steward: PAICE.work PBC (a US public benefit corporation). Spec is CC BY 4.0;
+reference code is MIT.
 
 ## Audience
 
@@ -51,12 +51,12 @@ separated from normative spec language.
 
 ## Current status
 
-Specification v1.1.1 includes provider-neutral criteria routing and the declaration
-format. See `SPEC.md` and `CHANGELOG.md` for current version and release history.
-See `ROADMAP.md` for remaining work, including delivery of the owner-approved steward declaration.
-Check Git and live routes for current checkout and deployment state. `CLAUDE.md`
-contains engineering conventions; `INTENT.md` contains stewardship strategy.
+Development ended 2026-12-13; the repository is archived and the site stays online as
+a reference. Specification is final at v1.1.1; site release v1.1.4. The newsletter and
+email delivery were retired in December 2026 and the site has no backend. Write about
+the project in the past tense for development and the present tense for what the site
+still offers. `RESTART.md` says what a restart needs; `INTENT.md` records the decision.
 
-## Steward declaration maintenance
+## Steward declaration
 
-The project profile is People 1 / Infrastructure 3 / Regulation 1, aggregate Perceiving, next review 2026-12-05. The evidence page describes ongoing regulatory review through EveryAILaw and the PAICE Legal Graph. Update JSON, homepage, evidence, and discovery together; owner approval and live publication are distinct. Site release v1.1.2 leaves specification v1.1.1 unchanged.
+Historical. Profile as issued September 2026: People 1 / Infrastructure 3 / Regulation 1, aggregate Perceiving, review date 2026-12-05, now passed. It will not be reissued. Do not change the JSON, roll the date forward, or alter the 1/3/1 profile. Public text labels it a historical, stale declaration.

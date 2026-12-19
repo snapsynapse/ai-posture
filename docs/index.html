@@ -435,7 +435,7 @@
     <p class="byline">
       Published <time datetime="2026-04-19">April 19, 2026</time>
       <span class="sep">&middot;</span>
-      Repo updated <time id="repo-updated" datetime="2026-09-01">September 1, 2026</time>
+      Development ended <time id="development-ended" datetime="2026-12-13">December 13, 2026</time>
       <span class="sep">&middot;</span>
       <span class="version">v1.1.1</span>
       <span class="sep">&middot;</span>
@@ -448,11 +448,21 @@
   </div>
 </section>
 
+<section id="project-status" aria-labelledby="status-title">
+  <div class="container">
+    <h2 id="status-title">Project status: development has ended</h2>
+    <p>AI Posture is a finished, published framework. Active development ended on <time datetime="2026-12-13">December 13, 2026</time>, and the source repository is archived. The specification, schemas, criteria, papers, declaration checker and browser estimator on this site remain available to read and use under their open licenses.</p>
+    <p><strong>Why.</strong> AI Posture was built as an open standard with a companion estimator, to test whether organizations would adopt a shared, weakest-link way of stating AI readiness. The model held up as a way to think and communicate. Adoption as a product did not follow, so the steward, PAICE.work PBC, stopped developing it and kept it as a reference.</p>
+    <p><strong>What changed.</strong> The update newsletter and the option to receive an estimate by email were retired in December 2026, along with the service and database behind them. This site no longer collects email addresses or stores assessment results. The estimator runs entirely in your browser.</p>
+    <p>Nothing here is certification, legal advice or audit output. Questions about past data handling go to <a href="mailto:privacy@paice.work">privacy@paice.work</a>. See the <a href="/privacy/">privacy notice</a> for details.</p>
+  </div>
+</section>
+
 <!-- steward-declaration:start -->
 <section class="alt" id="our-declaration" aria-labelledby="declaration-title">
   <div class="container">
-    <p><strong>Owner-reviewed self-assertion.</strong></p>
-    <h2 id="declaration-title">Our AI Posture: Perceiving.</h2>
+    <p><strong>Historical self-assertion. No longer under review.</strong></p>
+    <h2 id="declaration-title">Our AI Posture, as declared: Perceiving.</h2>
     <p>Scope: the aiposture.org informational site and pre-assessment, not PAICE.work PBC as a whole.</p>
     <table id="steward-levels">
       <caption>Self-asserted levels</caption>
@@ -464,8 +474,8 @@
       </tbody>
     </table>
     <p>Aggregate: <strong data-aggregate-level="1">Perceiving (1)</strong>. Constraining vectors: <span data-constraining-vectors>People, Regulation</span>.</p>
-    <p>Basis: self-assertion, not independent verification. Next review: <time id="declaration-review" datetime="2026-12-05">December 5, 2026</time>.</p>
-    <p>Our evidence describes the scope, infrastructure checks, and ongoing regulatory review behind this assertion.</p>
+    <p>Basis: self-assertion, not independent verification. Issued September 2026. Its review date, <time id="declaration-review" datetime="2026-12-05">December 5, 2026</time>, has passed and it will not be reissued. Under the specification it is a stale declaration: a historical record and a weaker signal, kept as a worked example of the format.</p>
+    <p>The evidence page describes the scope and checks behind the assertion as they stood when it was issued. It refers to an email service that has since been retired.</p>
     <div class="cta-row">
       <a href="/declaration/" class="btn btn-primary">Inspect the evidence and gaps</a>
       <a href="/check/?url=/.well-known/ai-posture.json" class="btn btn-secondary">Check the declaration</a>
@@ -597,24 +607,11 @@ Next review: 2026-10-20
       Last substantive revision: <time datetime="2026-05-27">2026-05-27</time>.
       <a href="https://github.com/snapsynapse/ai-posture/commits/main/SPEC.md" target="_blank" rel="noopener">Revision history &rarr;</a>
       <br><br>
-      AI Posture sits at the top of the PAICE portfolio &mdash; see <a href="https://paice.foundation/">paice.foundation</a> for sister specs.
+      AI Posture is a supporting framework in the PAICE portfolio. See <a href="https://paice.foundation/">paice.foundation</a> for sister specs.
     </aside>
   </div>
 </section>
 
-<section id="newsletter" aria-labelledby="newsletter-heading">
-  <div class="container" style="max-width: 620px; text-align: center;">
-    <h2 id="newsletter-heading">Get AI Posture updates</h2>
-    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Occasional notes when the spec or pre-assessment changes. Double opt-in. No tracking pixels. Unsubscribe anytime.</p>
-    <form id="newsletter-form" novalidate style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-items: stretch;">
-      <label for="newsletter-email" class="visually-hidden" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;">Email address</label>
-      <input type="email" id="newsletter-email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="newsletter-status" style="flex: 1 1 260px; min-width: 220px; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem;">
-      <button type="submit" class="btn btn-primary" id="newsletter-submit">Subscribe</button>
-    </form>
-    <p id="newsletter-status" role="status" aria-live="polite" style="margin-top: 0.75rem; min-height: 1.5em; color: var(--text-muted); font-size: 0.95rem;"></p>
-    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">By subscribing you agree to our <a href="/privacy/">privacy policy</a>. Email is stored only to deliver these updates.</p>
-  </div>
-</section>
 </main>
 
 <footer>
@@ -623,105 +620,5 @@ Next review: 2026-10-20
   </div>
 </footer>
 
-<script>
-(function () {
-  'use strict';
-
-  var updated = document.getElementById('repo-updated');
-  if (!updated || typeof fetch !== 'function') return;
-
-  fetch('https://api.github.com/repos/snapsynapse/ai-posture', {
-    headers: { Accept: 'application/vnd.github+json' }
-  })
-    .then(function (response) {
-      if (!response.ok) throw new Error('GitHub API unavailable');
-      return response.json();
-    })
-    .then(function (repo) {
-      if (!repo || !repo.pushed_at) return;
-      var pushed = new Date(repo.pushed_at);
-      if (Number.isNaN(pushed.getTime())) return;
-      updated.setAttribute('datetime', pushed.toISOString().slice(0, 10));
-      updated.textContent = pushed.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    })
-    .catch(function () {});
-})();
-</script>
-
-<script>
-(function () {
-  'use strict';
-
-  var API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
-    ? 'http://localhost:8787'
-    : 'https://api.aiposture.org';
-  var STORAGE_KEY = 'aiposture.newsletter.email';
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  var form = document.getElementById('newsletter-form');
-  var input = document.getElementById('newsletter-email');
-  var status = document.getElementById('newsletter-status');
-  var submit = document.getElementById('newsletter-submit');
-  if (!form || !input || !status || !submit) return;
-
-  function setStatus(msg, kind) {
-    status.textContent = msg;
-    status.style.color = kind === 'error' ? '#b91c1c' : (kind === 'ok' ? '#15803d' : 'var(--text-muted)');
-  }
-
-  function track(event) {
-    try {
-      if (window.posthog && typeof window.posthog.capture === 'function') {
-        window.posthog.capture(event, {});
-      }
-    } catch (e) { /* ignore */ }
-  }
-
-  try {
-    var saved = sessionStorage.getItem(STORAGE_KEY);
-    if (saved) input.value = saved;
-  } catch (e) { /* ignore */ }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = (input.value || '').trim();
-    if (!EMAIL_RE.test(email) || email.length > 254) {
-      setStatus('Enter a valid email address.', 'error');
-      input.focus();
-      return;
-    }
-    try { sessionStorage.setItem(STORAGE_KEY, email); } catch (e) { /* ignore */ }
-
-    submit.disabled = true;
-    setStatus('Sending confirmation email…', null);
-
-    fetch(API_BASE + '/api/newsletter', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, source: 'landing' })
-    })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
-      .then(function (res) {
-        if (res.body && res.body.error === 'rate_limited') {
-          setStatus('Too many attempts. Try again in an hour.', 'error');
-          submit.disabled = false;
-          return;
-        }
-        if (!res.ok) throw new Error(res.body && res.body.error || 'request_failed');
-        track('email_captured');
-        setStatus('If that address is new, check your inbox for a confirmation link.', 'ok');
-        submit.disabled = false;
-      })
-      .catch(function () {
-        setStatus('Could not subscribe right now. Try again later.', 'error');
-        submit.disabled = false;
-      });
-  });
-})();
-</script>
 </body>
 </html>

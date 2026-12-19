@@ -6,7 +6,8 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '../docs/assess/index.html'), 'utf8');
 const privacy = fs.readFileSync(path.join(__dirname, '../docs/privacy/index.html'), 'utf8');
-const EVENTS = ['$pageview', 'assessment_started', 'question_answered', 'assessment_completed', 'email_captured', 'delivery_requested', 'pdf_requested', 'handoff_clicked'];
+const EVENTS = ['$pageview', 'assessment_started', 'question_answered', 'assessment_completed', 'pdf_requested', 'handoff_clicked'];
+const RETIRED_EVENTS = ['email_captured', 'delivery_requested'];
 
 function config() {
   let configuration;
@@ -37,6 +38,10 @@ test('SEC-010 analytics only allows disclosed events and drops new SDK event typ
   }
   for (const name of ['$pageleave', '$autocapture', '$identify', 'new_sdk_event', 'constructor', '__proto__']) {
     assert.equal(options.before_send({ event: name }), null);
+  }
+  for (const name of RETIRED_EVENTS) {
+    assert.equal(options.before_send({ event: name, properties: {} }), null, name + ' was retired with the email features');
+    assert.equal(privacy.includes(`<code>${name}</code>`), false, name + ' must not be listed as a permitted event');
   }
   assert.equal(options.before_send(null), null);
 });

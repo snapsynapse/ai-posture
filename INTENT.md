@@ -1,7 +1,7 @@
 ---
 title: "AI Posture INTENT"
-version: "0.2.0"
-last_updated: 2026-09-23
+version: "0.3.0"
+last_updated: 2026-12-19
 status: working-hypothesis
 description: "Standards-level strategy for the AI Posture framework. Subscribes to portfolio-level working hypotheses. Defines stewardship principles, vector admission criteria, recalibration gates, contribution norms."
 tags: [intent, strategy, ai-posture, standards]
@@ -19,19 +19,29 @@ AI Posture is a framework for understanding and communicating aggregated intelli
 
 Position within portfolio: AI Posture is a supporting framework within PAICE's mission to make AI Collaboration measurable, teachable, and governable. On 2026-09-22 Sam decided to retain it as a communicable mental model and to stop treating it as a standalone product bet. His dated owner assessment is that the productization experiment appears to have failed, no adoption is reported, and intended direct applications do not yet exist. That is an owner assessment, not an independent usage audit. Product development reopens only under the criteria below.
 
+## Closeout decision, December 2026
+
+Decided by Sam on 2026-12-13 and extended on 2026-12-19. Development has ended. The end state is a public, archived repository and an operating website that says what AI Posture is and why it stopped, with no connection to email, a database or an API.
+
+- Kept online: SPEC.md and its generated page, schemas, criteria, papers, the reference validator, the declaration format and viewer, and the experimental pre-assessment with its local JSON download, copyable summary and print path.
+- Retired: the newsletter signup and email delivery of estimates, on the server as well as in the pages. The Cloudflare Worker, D1 database and Resend sender are removed by the steward. An operator review of the database on 2026-12-18 found only test records.
+- Kept, by explicit decision: PostHog on the pre-assessment page with its existing controls, for as long as the site is up. Asked again on 2026-12-19 against the "no active connections" goal, Sam chose to keep it. Tracking is not extended to other pages.
+- Steward declaration: marked historical. Profile and dates stay as issued; it is not reissued and the review cycle ends.
+- Privacy contact: Sam monitors privacy@paice.work. No closing email was sent; there were no confirmed subscribers.
+- Evidence: measured use from April to December 2026 was about 69 pre-assessment page views and 14 starts, with no real email signup or delivery. Zone traffic of about 57k requests in 30 days was overwhelmingly automated. Record: `audits/2026-12-18-inactive-closeout-inventory.md`.
+- Restart: not intended now. If demand arises, most likely from Snap Synapse consulting work, RESTART.md says what each level of restart needs. Use under the open licenses needs no restart and no change of steward.
+
 ## Operating posture
 
-Maintained: SPEC.md and its generated page, schemas, the reference validator, the declaration format, the steward declaration and its review cycle, the live site, and existing commitments made by the worker, privacy policy, and terms.
+Nothing is maintained on a schedule. The repository is archived, so changes require unarchiving first. The site, the domain registration, the Cloudflare zone and the PostHog project keep running unattended; the steward remains responsible for the published privacy notice and for mail to privacy@paice.work.
 
-Experimental: the pre-assessment remains available as a clearly labelled experimental estimator. It is not evidence of adoption or validated predictive power.
+The pre-assessment remains a clearly labelled experimental estimator. It is not evidence of adoption or validated predictive power.
 
-Paused: new pre-assessment features, growth or data-collection targets, and the V2 backlog in ROADMAP.md.
-
-This posture does not archive the framework, remove existing behavior, or change normative scoring.
+This posture removes the email features and their data handling. It does not change normative scoring or the specification.
 
 ## Reopen criteria
 
-A proposal to resume product development names: the beneficiary, the task, the observed need, existing alternatives, the smallest useful application, and the evidence that would justify investment. A new product surface is not a prerequisite for retaining the framework.
+Unchanged by the closeout. A proposal to resume product development names: the beneficiary, the task, the observed need, existing alternatives, the smallest useful application, and the evidence that would justify investment. A new product surface is not a prerequisite for retaining the framework.
 
 ## Stewardship principles
 
@@ -92,14 +102,13 @@ Planned: a separate implementations page will be published when a second impleme
 
 ## Governance
 
-Stewarded by PAICE.work PBC. Transition to an independent steward (PAICE Foundation) is planned but not timed. See portfolio INTENT for transition logic.
+Stewarded by PAICE.work PBC. A transition to an independent steward (PAICE Foundation) was planned and never timed; it is not being pursued for an archived project.
 
 Steward responsibilities:
 
-- Maintain SPEC.md (the pre-assessment PRD is archived at archive/PRD.md as of v1.0.0)
-- Triage contributions against admission and recalibration criteria
-- Publish recalibration results transparently
-- Own the canonical URL (aiposture.org) and its infrastructure
+- Own the canonical URL (aiposture.org), keep it resolving, and keep its privacy notice accurate
+- Answer privacy@paice.work
+- While archived, no contribution triage or recalibration takes place; the earlier duties (maintain SPEC.md, triage contributions, publish recalibrations) resume only on restart
 
 Non-responsibilities:
 
@@ -109,7 +118,7 @@ Non-responsibilities:
 
 ## Steward declaration practice
 
-The aiposture.org project publishes a self-asserted declaration with linked evidence and a dated review cycle. Its scope is the informational specification site and pre-assessment, not PAICE.work PBC as a whole. Regulatory applicability is an ongoing practice supported by EveryAILaw.com and the PAICE Legal Graph, beginning with Delaware and the US federal baseline and expanding with relevant jurisdictional connections. It is not a claim of exhaustive worldwide coverage or a permanently settled obligation map. The first owner-approved declaration is People 1, Infrastructure 3, Regulation 1, with the next declaration review on 2026-12-05. This practice does not change normative scoring or requirements.
+Historical as of December 2026: the declaration stays published as issued, marked stale, and the review cycle has ended. The practice as it stood: the aiposture.org project publishes a self-asserted declaration with linked evidence and a dated review cycle. Its scope is the informational specification site and pre-assessment, not PAICE.work PBC as a whole. Regulatory applicability is an ongoing practice supported by EveryAILaw.com and the PAICE Legal Graph, beginning with Delaware and the US federal baseline and expanding with relevant jurisdictional connections. It is not a claim of exhaustive worldwide coverage or a permanently settled obligation map. The first owner-approved declaration is People 1, Infrastructure 3, Regulation 1, with the next declaration review on 2026-12-05. This practice does not change normative scoring or requirements.
 
 ## Status
 
@@ -117,7 +126,7 @@ Relates to: Measurement Authority and Collaboration Compounding (both from the p
 
 Current tier: working hypothesis.
 
-Last strategic review recorded: 2026-09-22 (portfolio disposition; see paice-foundation/INTENT.md). The December declaration review is a separate checkpoint.
+Last strategic review recorded: 2026-12-19 (closeout decision above). The portfolio disposition of 2026-09-22 is in paice-foundation/INTENT.md. The December declaration review did not take place; the declaration is historical.
 
 ## Related docs
 
@@ -129,8 +138,11 @@ Last strategic review recorded: 2026-09-22 (portfolio disposition; see paice-fou
 ## Exceptions to Repo Standards
 
 - Cloudflare edge blocks AI training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider return 403 on / and /llms.txt, checked by curl 2026-09-23) while docs/robots.txt explicitly allows them. Live robots.txt is byte-identical to docs/robots.txt and /.well-known/ai-posture.json returns 200 to all agents; search and user-fetch agents (OAI-SearchBot, ChatGPT-User, Claude-User, Claude-SearchBot, PerplexityBot, Googlebot and others) get 200. The pattern matches Cloudflare "Block AI training bots"; the owner dashboard setting was not inspected. Decision (Sam, 2026-09-23): keep the edge block as is for now and revisit later; robots.txt unchanged.
+- `.claude/launch.json` and `.claude/skills/canonical-spec-page/PROJECT_CONTEXT.md` stay tracked, so the portfolio `.gitignore` baseline entry for `.claude/` is withheld. A test (`tests/repo-consistency.test.js`) reads the skill context file, and relocating either file would change references for no benefit in an archived repository. Recorded 2026-12-19.
 
 ## Changelog
+
+- 2026-12-19 v0.3.0 - Recorded the closeout decision: development ended, repository to be archived, email features and their backend retired, PostHog kept on the pre-assessment page, steward declaration marked historical. Operating posture and steward responsibilities rewritten to match. Added the tracked `.claude/` files exception. No normative or specification change.
 
 - 2026-10-09: Recorded the Cloudflare edge-block exception to Repo Standards; processed the 2026-09-05 production-review handoff.
 
