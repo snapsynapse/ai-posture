@@ -77,7 +77,7 @@ test('sitemap lastmod tracks changed public assessment and legal surfaces', () =
   assert.equal(sitemapLastmod('https://aiposture.org/privacy/'), revisionDate(PRIVACY));
   assert.equal(sitemapLastmod('https://aiposture.org/terms/'), revisionDate(TERMS));
   for (const page of [PRIVACY, TERMS]) {
-    assert.match(page, /<span class="version">v0\.3\.0<\/span>/);
+    assert.match(page, /<span class="version">v0\.3\.1<\/span>/);
   }
 });
 

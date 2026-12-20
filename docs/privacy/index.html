@@ -114,7 +114,7 @@
   <div class="container">
     <h1>Privacy policy</h1>
     <p class="meta">
-      <span class="version">v0.3.0</span>
+      <span class="version">v0.3.1</span>
       <span class="sep">&middot;</span>
       Revision prepared <time datetime="2026-12-19">December 19, 2026</time>
       <span class="sep">&middot;</span>
@@ -151,11 +151,12 @@
     <p>Identifiers are session-scoped. We do not stitch sessions across visits. Autocapture, session recording, heatmaps, rage-click detection, and automatic pageleave events are disabled. An explicit event filter permits only the event types listed above. Campaign-attribution properties and unused person-profile updates are omitted from outgoing events. SDK session-entry properties are omitted entirely. Before sending any permitted event, we remove credentials, query strings and fragments from current/initial page URLs and handoff URLs, reduce current/initial referrers to their origin, and remove campaign/search properties copied from query values. Invalid or non-web URL values are omitted. URL paths may still contain identifying text; these controls do not make all analytics data anonymous or remove data previously received by PostHog.</p>
 
     <h3>Hosting</h3>
-    <p>The site is static, hosted on GitHub Pages and served through Cloudflare. Like any web host, those providers receive request metadata such as IP address and user agent in order to serve pages and resist abuse. We do not use that metadata to identify visitors.</p>
+    <p>The site is static and hosted on GitHub Pages. Like any web host, GitHub receives request metadata such as IP address and user agent in order to serve pages and resist abuse. We do not use that metadata to identify visitors.</p>
 
     <h2>Retired services and past data</h2>
     <p>Until December 2026 this site offered two optional email features: a newsletter signup on the landing page, and email delivery of the JSON estimate from the result screen. They ran on a Cloudflare Worker with a Cloudflare D1 database, and sent mail through Resend. Earlier versions of this policy described the data those features handled: subscriber email addresses, stored estimate artifacts under a random run ID, and abuse-control records including request IP buckets.</p>
     <p>Both features have been shut down. Before shutdown the operator reviewed the database and found only test records created by the operator. The API, the database and the email-sending configuration were then removed. The earlier commitments to retain assessment records for up to three years, to delete a record on request by run ID, and to remove a subscription within 30 days therefore have no remaining records to apply to.</p>
+    <p>Until December 2026 the site was also served through Cloudflare, which received the same kind of request metadata as any web host. The domain no longer uses Cloudflare.</p>
     <p>Copies can persist for a limited time in the providers' own recovery systems and logs, under those providers' retention schedules, which we do not control. No newsletter was ever sent to subscribers.</p>
     <p>If you believe you submitted an email address or requested a delivery and want confirmation that nothing is held, write to <a href="mailto:privacy@paice.work">privacy@paice.work</a>.</p>
 
@@ -163,7 +164,7 @@
     <ul>
       <li>No email addresses, accounts or contact details.</li>
       <li>No server-side record of assessment answers or results.</li>
-      <li>The assessment configuration does not set analytics cookies. Hosting providers receive request metadata; this is not a guarantee about every provider or edge setting.</li>
+      <li>The assessment configuration does not set analytics cookies. Hosting providers receive request metadata; this is not a guarantee about every provider setting.</li>
       <li>No cross-session analytics identifiers. No fingerprinting.</li>
       <li>No third-party advertising or retargeting tags.</li>
       <li>No session recording or replay.</li>

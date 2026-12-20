@@ -6,7 +6,7 @@ Written 2026-12-19 for whoever picks this project up later, human or agent. It s
 
 - Development ended 2026-12-13. Steward: PAICE.work PBC. The repository is public and archived (read-only) on GitHub.
 - Specification final at v1.1.1. Site release v1.1.4.
-- https://aiposture.org/ stays online: specification, schemas, criteria, papers, declaration viewer and the browser pre-assessment. It is a static site on GitHub Pages, served through Cloudflare.
+- https://aiposture.org/ stays online: specification, schemas, criteria, papers, declaration viewer and the browser pre-assessment. It is a static site on GitHub Pages. DNS is at Namecheap, the registrar; the domain left Cloudflare on 2026-12-19 and nothing sits in front of GitHub.
 - The only outside service the site calls is PostHog, from the pre-assessment page only.
 - There is no API, database or email service.
 
@@ -37,7 +37,7 @@ Needed to change anything on aiposture.org.
 5. Update the status copy that says development ended: homepage `#project-status` and byline, the pre-assessment header, `docs/llms.txt`, `README.md`, `PROJECT_CONTEXT.md`, `CLAUDE.md`, the README badge and the `INTENT.md` status line. The badge and the status line change in one commit.
 6. Decide the steward declaration. It is marked historical with a passed review date. Either leave it, or review the three levels again and reissue with a new date. Keep `ai-posture.json`, `docs/.well-known/ai-posture.json`, the homepage summary, `docs/declaration/` and `docs/llms.txt` aligned; `tests/steward-declaration.test.js` enforces part of that.
 
-Things that keep working without anyone touching them, and the bills behind them: the `aiposture.org` domain registration (Namecheap, yearly), the Cloudflare zone (free plan), GitHub Pages (free), the PostHog project named "AI Posture" (free tier). If the domain lapses the site goes down.
+Things that keep working without anyone touching them, and the bills behind them: the `aiposture.org` domain registration and DNS (Namecheap, yearly), Namecheap email forwarding for the domain, GitHub Pages (free, including its HTTPS certificate), the PostHog project named "AI Posture" (free tier). If the domain lapses the site goes down.
 
 ## Level 2: bring back email features
 
@@ -47,6 +47,7 @@ Removed, outside the repository:
 - Cloudflare Worker `ai-posture-worker` and its custom domain `api.aiposture.org`.
 - Cloudflare D1 database `ai_posture`. It held only test records.
 - Resend API key and sending domain for `aiposture.org`, and three DNS records: MX and TXT on `send`, TXT on `resend._domainkey`.
+- The Cloudflare zone for `aiposture.org`. DNS moved back to Namecheap BasicDNS on 2026-12-19 with the standard GitHub Pages records. A Worker on `api.aiposture.org` needs the domain on Cloudflare again, or a different host.
 
 Removed, in the repository:
 - The newsletter form and script in `docs/index.html`.
@@ -62,7 +63,7 @@ To rebuild:
 1. Update Wrangler in `worker/` first. The lockfile pins `ws` 8.21.0 through Miniflare, which is affected by GHSA-37g9-w4hg-h9qr (fixed in 8.23.0). It is a development dependency and never ran in production, but do not start `wrangler dev` on the pinned version.
 2. Create a D1 database and apply `worker/schema.sql`. It includes the `mail_cooldown` table the hardened code needs. Put the new database ID in `worker/wrangler.toml`.
 3. Create a Resend sending domain, add the DNS records Resend issues, and store the key with `wrangler secret put RESEND_API_KEY`. The key also keys the recipient cooldown hashes.
-4. Deploy the Worker and attach `api.aiposture.org`.
+4. Deploy the Worker and attach `api.aiposture.org`. The domain is no longer on Cloudflare, so move DNS there first or choose another host.
 5. Restore the forms and events from `5b9377e`, and rewrite the privacy and terms pages before any collection starts. `CONTRIBUTING.md` requires notices to match behavior.
 6. Close the known gap before promising retention again: no purge job ever existed for the three-year limit, and deletion requests needed manual database access.
 7. `audits/2026-10-27-privacy-and-rollout-plan.md` has the cutover order and guarded command blocks written for the hardened version. Its provider identifiers are stale.
@@ -74,7 +75,6 @@ To rebuild:
 - No verification process exists for the `verified` assertion basis; it stays reserved and invalid.
 - The V2 backlog in `ROADMAP.md` was never started.
 - The assistant guide manifest is anchored to the v1.1.2 release.
-- Cloudflare blocks some AI training crawlers at the edge while `robots.txt` allows them. Recorded in `INTENT.md` as an intentional exception.
 
 ## Where the record is
 
