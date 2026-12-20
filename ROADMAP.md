@@ -1,6 +1,6 @@
 # AI Posture Roadmap
 
-**Closed 2026-12.** Development ended on 2026-12-13 and the repository is archived. Nothing below is planned work. The newsletter (Item 1) and artifact delivery (Items 2 and 4) described as shipped were retired in December 2026 with their backend; see [CHANGELOG.md](CHANGELOG.md) v1.1.4. This file is kept as history and as a starting list for a restart, alongside [RESTART.md](RESTART.md).
+**Closed 2026-12.** The project has been Inactive (repostatus.org) since 2026-12-13: stable and usable, no longer actively developed. Nothing below is planned work. The newsletter (Item 1) and artifact delivery (Items 2 and 4) described as shipped were retired in December 2026 with their backend; see [CHANGELOG.md](CHANGELOG.md) v1.1.4. This file is kept as history and as a starting list for a restart, alongside [RESTART.md](RESTART.md).
 
 Roadmap and history for AI Posture work. Since 2026-09-22 AI Posture is maintained as a supporting framework, not a standalone product (see [INTENT.md](INTENT.md) "Operating posture"). Shipped items below are history. Product items are paused until a proposal meets the INTENT reopen criteria. The original product requirements are archived at [archive/PRD.md](archive/PRD.md); the framework specification is [SPEC.md](SPEC.md).
 

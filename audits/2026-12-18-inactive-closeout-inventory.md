@@ -190,3 +190,25 @@ Real-use figures from the PostHog project that receives the pre-assessment event
 Sam extended the decision on 2026-12-19: the end state is a public, archived repository with an operating site and no connection to email, a database or an API. PostHog stays. The full site stays with a status notice. The steward declaration is marked historical. The decision is recorded in `INTENT.md` "Closeout decision"; what a restart needs is in `RESTART.md`.
 
 A site candidate for release 1.1.4 was prepared locally the same day. Provider shutdown steps remain with Sam in the dashboards and must be complete before that candidate is published, because its privacy notice states them as done.
+
+## Addendum, 2026-12-19: what was done
+
+This section records the outcome. Where it differs from the plan above, this section is what happened.
+
+Provider shutdown, done by Sam in the dashboards:
+- Worker `ai-posture-worker` and D1 database `ai_posture` were deleted. No retirement stub was deployed. `api.aiposture.org` no longer resolves.
+- Resend was reported already retired; it was not inspected.
+- The inventory's disposition "Cloudflare DNS and proxy: Keep" was reversed. Sam moved DNS off Cloudflare so that this domain matches the other portfolio sites. Nameservers are Namecheap BasicDNS (`dns1` and `dns2.registrar-servers.com`). Records: four GitHub Pages A records on the apex, `www` CNAME to `snapsynapse.github.io`, Namecheap email-forwarding MX and SPF, and the Google site verification TXT. The three Resend records and the `_dmarc` record were not recreated and no longer resolve.
+- Still to do at the time of writing: remove the now-unused `aiposture.org` zone from the Cloudflare account.
+
+Publication:
+- Pull request 3 merged to main as `0839052`. Pages run 48931963216 (the December 12 build with the unpublished v0.2.0 notices) was cancelled, not approved. While it waited for approval it held the workflow's concurrency slot and kept the new run from starting.
+- Run 50539795363 deployed at 2026-12-20 00:16 UTC. Eleven published files were compared byte for byte with `0839052` and matched: homepage, privacy, terms, pre-assessment page and script, declaration page, specification page, `llms.txt`, sitemap, `robots.txt` and the declaration JSON. The homepage has the status section and no signup form, and makes no call to `api.aiposture.org` or `api.github.com`.
+- The notices published in that deploy were v0.3.0 and still said the site was served through Cloudflare. The DNS move happened after they were written. v0.3.1 corrects them.
+
+Effects of leaving Cloudflare:
+- GitHub Pages serves the site directly and issues the HTTPS certificate. During the changeover the empty Cloudflare zone kept answering for the domain, so resolvers that still held its nameserver records saw no addresses for some hours, and GitHub's domain check failed with `NotServedByPagesError` in that period. The site answered over http only until GitHub issued a certificate; "Enforce HTTPS" was off while the domain was proxied and has to be turned on before archiving.
+- The Cloudflare edge block on AI training crawlers ended. `docs/robots.txt`, which allows them, is now the effective policy. The INTENT exception that recorded the mismatch is removed.
+- Cloudflare zone analytics, the source of the traffic figures above, are no longer available.
+
+Not verified: a browser run of the published pre-assessment, and which events PostHog receives from it.

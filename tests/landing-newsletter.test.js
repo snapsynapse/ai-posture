@@ -23,7 +23,7 @@ test('landing page makes no API, storage or analytics call', () => {
 
 test('landing page states the project status and why', () => {
   assert.match(HOME, /<section id="project-status"/);
-  assert.match(HOME, /Project status: development has ended/);
+  assert.match(HOME, /Project status: Inactive/);
   assert.match(HOME, /<time datetime="2026-12-13">December 13, 2026<\/time>/);
   assert.match(HOME, /no longer collects email addresses or stores assessment results/);
   assert.match(HOME, /<section id="project-status"[\s\S]*?href="\/privacy\/"[\s\S]*?<\/section>/);
@@ -39,7 +39,7 @@ test('privacy policy describes the newsletter as retired, with a contact path', 
 
 test('terms name current providers and retire the newsletter section', () => {
   assert.match(TERMS, /GitHub Pages/);
-  assert.match(TERMS, /Cloudflare/);
+  assert.doesNotMatch(TERMS, /Cloudflare/);
   assert.match(TERMS, /PostHog/);
   assert.match(TERMS, /12\. Retired email features/);
   assert.match(TERMS, /There is no API, database or email service behind this site/);
@@ -48,7 +48,7 @@ test('terms name current providers and retire the newsletter section', () => {
 
 test('privacy and terms identify the revised notice without implying it is already published', () => {
   for (const page of [PRIVACY, TERMS]) {
-    assert.match(page, /<span class="version">v0\.3\.0<\/span>/);
+    assert.match(page, /<span class="version">v0\.3\.1<\/span>/);
     assert.match(page, /Effective on publication/);
   }
 });

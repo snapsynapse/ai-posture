@@ -1,6 +1,6 @@
 ---
 title: "AI Posture INTENT"
-version: "0.3.0"
+version: "0.3.1"
 last_updated: 2026-12-19
 status: working-hypothesis
 description: "Standards-level strategy for the AI Posture framework. Subscribes to portfolio-level working hypotheses. Defines stewardship principles, vector admission criteria, recalibration gates, contribution norms."
@@ -24,7 +24,7 @@ Position within portfolio: AI Posture is a supporting framework within PAICE's m
 Decided by Sam on 2026-12-13 and extended on 2026-12-19. Development has ended. The end state is a public, archived repository and an operating website that says what AI Posture is and why it stopped, with no connection to email, a database or an API.
 
 - Kept online: SPEC.md and its generated page, schemas, criteria, papers, the reference validator, the declaration format and viewer, and the experimental pre-assessment with its local JSON download, copyable summary and print path.
-- Retired: the newsletter signup and email delivery of estimates, on the server as well as in the pages. The Cloudflare Worker, D1 database and Resend sender are removed by the steward. An operator review of the database on 2026-12-18 found only test records.
+- Retired: the newsletter signup and email delivery of estimates, on the server as well as in the pages. The Cloudflare Worker, D1 database and Resend sender were removed by the steward, and on 2026-12-19 the domain left Cloudflare altogether: DNS is at Namecheap and GitHub Pages serves the site directly, as with the other portfolio sites. An operator review of the database on 2026-12-18 found only test records.
 - Kept, by explicit decision: PostHog on the pre-assessment page with its existing controls, for as long as the site is up. Asked again on 2026-12-19 against the "no active connections" goal, Sam chose to keep it. Tracking is not extended to other pages.
 - Steward declaration: marked historical. Profile and dates stay as issued; it is not reissued and the review cycle ends.
 - Privacy contact: Sam monitors privacy@paice.work. No closing email was sent; there were no confirmed subscribers.
@@ -33,7 +33,7 @@ Decided by Sam on 2026-12-13 and extended on 2026-12-19. Development has ended. 
 
 ## Operating posture
 
-Nothing is maintained on a schedule. The repository is archived, so changes require unarchiving first. The site, the domain registration, the Cloudflare zone and the PostHog project keep running unattended; the steward remains responsible for the published privacy notice and for mail to privacy@paice.work.
+Nothing is maintained on a schedule. Once the repository is archived on GitHub, changes require unarchiving first. The site on GitHub Pages, the domain registration and DNS at Namecheap, and the PostHog project keep running unattended; the steward remains responsible for the published privacy notice and for mail to privacy@paice.work.
 
 The pre-assessment remains a clearly labelled experimental estimator. It is not evidence of adoption or validated predictive power.
 
@@ -102,13 +102,13 @@ Planned: a separate implementations page will be published when a second impleme
 
 ## Governance
 
-Stewarded by PAICE.work PBC. A transition to an independent steward (PAICE Foundation) was planned and never timed; it is not being pursued for an archived project.
+Stewarded by PAICE.work PBC. A transition to an independent steward (PAICE Foundation) was planned and never timed; it is not being pursued for an Inactive project.
 
 Steward responsibilities:
 
 - Own the canonical URL (aiposture.org), keep it resolving, and keep its privacy notice accurate
 - Answer privacy@paice.work
-- While archived, no contribution triage or recalibration takes place; the earlier duties (maintain SPEC.md, triage contributions, publish recalibrations) resume only on restart
+- While the project is Inactive, no contribution triage or recalibration takes place; the earlier duties (maintain SPEC.md, triage contributions, publish recalibrations) resume only on restart
 
 Non-responsibilities:
 
@@ -137,10 +137,11 @@ Last strategic review recorded: 2026-12-19 (closeout decision above). The portfo
 
 ## Exceptions to Repo Standards
 
-- Cloudflare edge blocks AI training crawlers (GPTBot, ClaudeBot, CCBot, Bytespider return 403 on / and /llms.txt, checked by curl 2026-09-23) while docs/robots.txt explicitly allows them. Live robots.txt is byte-identical to docs/robots.txt and /.well-known/ai-posture.json returns 200 to all agents; search and user-fetch agents (OAI-SearchBot, ChatGPT-User, Claude-User, Claude-SearchBot, PerplexityBot, Googlebot and others) get 200. The pattern matches Cloudflare "Block AI training bots"; the owner dashboard setting was not inspected. Decision (Sam, 2026-09-23): keep the edge block as is for now and revisit later; robots.txt unchanged.
 - `.claude/launch.json` and `.claude/skills/canonical-spec-page/PROJECT_CONTEXT.md` stay tracked, so the portfolio `.gitignore` baseline entry for `.claude/` is withheld. A test (`tests/repo-consistency.test.js`) reads the skill context file, and relocating either file would change references for no benefit in an archived repository. Recorded 2026-12-19.
 
 ## Changelog
+
+- 2026-12-19 v0.3.1 - The domain left Cloudflare: DNS moved to Namecheap BasicDNS and GitHub Pages serves the site directly. Removed the Cloudflare edge-block exception recorded on 2026-10-09; nothing blocks crawlers at an edge now, so `docs/robots.txt` is the effective policy. Operating posture updated.
 
 - 2026-12-19 v0.3.0 - Recorded the closeout decision: development ended, repository to be archived, email features and their backend retired, PostHog kept on the pre-assessment page, steward declaration marked historical. Operating posture and steward responsibilities rewritten to match. Added the tracked `.claude/` files exception. No normative or specification change.
 

@@ -11,8 +11,11 @@ Closeout release. Development ended 2026-12-13; the repository is to be archived
 - Added a project status section to the homepage and a status line to the pre-assessment page.
 - Steward declaration marked historical on the homepage, evidence page, README and llms.txt. The declaration JSON is unchanged; its 2026-12-05 review date has passed and it will not be reissued.
 - Privacy policy and terms revised to v0.3.0: retired services and past data described, live retention and subscription promises removed, current providers named. The v0.2.0 notices prepared on 2026-10-27 were never published.
+- Hosting: on 2026-12-19 the domain left Cloudflare. DNS is at Namecheap and GitHub Pages serves the site directly. Privacy policy and terms revised to v0.3.1 to name GitHub Pages as the only host; v0.3.0 was live for a few hours and still named Cloudflare. The Cloudflare edge block on AI training crawlers ended with the move, so `robots.txt` is the effective crawler policy.
 - llms.txt gains a status section and a narrower privacy statement in place of the blanket "No personal identifiers" claim.
-- Added SECURITY.md and RESTART.md. INTENT v0.3.0 records the decision.
+- Record video: the home page and README link the project record video, number 19 in the "for the record" playlist. The home page player loads from YouTube only on click; privacy notice v0.3.1 adds an "Embedded video" section covering it and the existing papers page embed.
+- Status wording: repository docs, the site and llms.txt describe project state in repostatus.org terms (Inactive: stable, usable, no longer actively developed) and no longer state that the repository is archived, which is a separate GitHub fact.
+- Added SECURITY.md and RESTART.md. INTENT v0.3.0 records the decision; v0.3.1 records the hosting change.
 - The assistant guide, its manifest and hash anchor are unchanged.
 
 ## Unreleased local security remediation - 2026-10-26

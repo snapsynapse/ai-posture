@@ -50,9 +50,11 @@ test('public surfaces use bare canonical domains, not www', () => {
   // www.youtube-nocookie.com (the bare host fails to load in an iframe). That
   // third-party embed host is allowed www. So is the repostatus.org status
   // badge: the bare host redirects to http://www.repostatus.org, so the https
-  // www form is the only secure one. Our own domains must be bare.
+  // www form is the only secure one. The home page's click-to-load record
+  // player loads YouTube's IFrame API from www.youtube.com/iframe_api, the
+  // host YouTube documents for it. Our own domains must be bare.
   for (const rel of SURFACES) {
-    const content = read(rel).replace(/https?:\/\/www\.(youtube-nocookie\.com|repostatus\.org)/gi, '');
+    const content = read(rel).replace(/https?:\/\/www\.(youtube-nocookie\.com|youtube\.com\/iframe_api|repostatus\.org)/gi, '');
     assert.doesNotMatch(content, /https?:\/\/www\./i, `${rel} contains a www URL`);
   }
 });
