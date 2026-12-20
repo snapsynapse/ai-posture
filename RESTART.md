@@ -4,7 +4,7 @@ Written 2026-12-19 for whoever picks this project up later, human or agent. It s
 
 ## State at closeout
 
-- Development ended 2026-12-13. Steward: PAICE.work PBC. The repository is public and archived (read-only) on GitHub.
+- Project status: Inactive (repostatus.org) since 2026-12-13: stable and usable, no longer actively developed. Steward: PAICE.work PBC. The repository is public. GitHub archive state is separate from status; once archived, the repository is read-only.
 - Specification final at v1.1.1. Site release v1.1.4.
 - https://aiposture.org/ stays online: specification, schemas, criteria, papers, declaration viewer and the browser pre-assessment. It is a static site on GitHub Pages. DNS is at Namecheap, the registrar; the domain left Cloudflare on 2026-12-19 and nothing sits in front of GitHub.
 - The only outside service the site calls is PostHog, from the pre-assessment page only.
@@ -30,11 +30,11 @@ Try this level first. If a few real conversations use the model and want more, t
 
 Needed to change anything on aiposture.org.
 
-1. Unarchive the repository in its GitHub settings. Archived repositories cannot take pushes or run Actions, so no deploy is possible while archived.
+1. If the repository is archived on GitHub, unarchive it in its settings. Archived repositories cannot take pushes or run Actions, so no deploy is possible while archived.
 2. Check the toolchain: Node 26 and Python 3.12 are what CI uses. The repo root has no npm dependencies.
 3. Run the suites and the build from `README.md` "Build". The Worker suite still runs from `worker/` and needs `npm install` there; see the advisory note under Level 2 first.
 4. Publishing: `.github/workflows/pages.yml` tests, then deploys on pushes to main, gated by a required reviewer on the `github-pages` environment. An unapproved deploy expires after 30 days.
-5. Update the status copy that says development ended: homepage `#project-status` and byline, the pre-assessment header, `docs/llms.txt`, `README.md`, `PROJECT_CONTEXT.md`, `CLAUDE.md`, the README badge and the `INTENT.md` status line. The badge and the status line change in one commit.
+5. Update the status copy that says the project is Inactive: homepage `#project-status` and byline, the pre-assessment header, `docs/llms.txt`, `README.md`, `PROJECT_CONTEXT.md`, `CLAUDE.md`, the README badge and the `INTENT.md` status line. The badge and the status line change in one commit.
 6. Decide the steward declaration. It is marked historical with a passed review date. Either leave it, or review the three levels again and reissue with a new date. Keep `ai-posture.json`, `docs/.well-known/ai-posture.json`, the homepage summary, `docs/declaration/` and `docs/llms.txt` aligned; `tests/steward-declaration.test.js` enforces part of that.
 
 Things that keep working without anyone touching them, and the bills behind them: the `aiposture.org` domain registration and DNS (Namecheap, yearly), Namecheap email forwarding for the domain, GitHub Pages (free, including its HTTPS certificate), the PostHog project named "AI Posture" (free tier). If the domain lapses the site goes down.

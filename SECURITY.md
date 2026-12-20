@@ -1,10 +1,10 @@
 # Security policy
 
-AI Posture is no longer under active development and this repository is archived. The site at https://aiposture.org/ is static: there is no API, database, login or email service behind it.
+AI Posture is Inactive (repostatus.org): it has reached a stable, usable state and is no longer being actively developed. The site at https://aiposture.org/ is static: there is no API, database, login or email service behind it.
 
 ## Reporting a concern
 
-Email privacy@paice.work with "Security" in the subject line. That inbox is monitored by the steward, PAICE.work PBC. Please do not include exploit details for third parties in a public channel; the repository cannot accept issues while archived.
+Email privacy@paice.work with "Security" in the subject line. That inbox is monitored by the steward, PAICE.work PBC. Please do not include exploit details for third parties in a public channel; issues are not triaged while the project is Inactive, and an archived repository cannot accept them.
 
 Useful reports include: anything on aiposture.org that transmits data other than as the [privacy policy](https://aiposture.org/privacy/) describes, a way to make the site serve content the steward did not publish, or a flaw in the published schemas or validator that makes an invalid declaration appear valid.
 

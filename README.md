@@ -4,7 +4,11 @@
 
 The Aggregated Intelligence Posture framework. A way to reason about AI readiness across people, infrastructure, and regulation, where the weakest area bounds the whole.
 
-Specification: final at v1.1.1. Site/documentation release: v1.1.4. Development ended on 2026-12-13 and this repository is archived. The site, specification, schemas, criteria, declaration viewer and browser pre-assessment stay online as a reference. To pick the project up again, read [RESTART.md](RESTART.md).
+[![AI Posture: for the record](docs/imgs/legacy-poster.jpg)](https://youtube.com/watch?v=VUzRej5rl0E&list=PLD3ZryqTzRWY&index=19)
+
+Watch the project record, number 19 in the [for the record playlist](https://youtube.com/playlist?list=PLD3ZryqTzRWY).
+
+Specification: final at v1.1.1. Site/documentation release: v1.1.4. Project status: Inactive ([repostatus.org](https://www.repostatus.org/#inactive)) since 2026-12-13; the framework has reached a stable, usable state and is no longer being actively developed. The site, specification, schemas, criteria, declaration viewer and browser pre-assessment stay online as a reference. To pick the project up again, read [RESTART.md](RESTART.md).
 
 - Canonical site: https://aiposture.org/
 - Specification: [SPEC.md](SPEC.md)
@@ -134,7 +138,7 @@ See the privacy policy for the full posture.
 
 Stewarded by PAICE.work PBC (US public benefit corporation).
 
-The repository is archived, so issues and pull requests are closed. The specification is CC BY 4.0 and the code is MIT; reuse and adaptation are welcome under those licenses. The spec does not favor any particular reference implementation.
+The project is Inactive, so issues and pull requests are not triaged. The framework is free to adopt, fork and build on. The specification is CC BY 4.0 and the code is MIT; reuse and adaptation are welcome under those licenses. The spec does not favor any particular reference implementation.
 
 ## Research notes
 

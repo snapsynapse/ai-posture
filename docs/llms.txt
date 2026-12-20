@@ -8,11 +8,11 @@ The spec is CC BY 4.0. Reference implementations are MIT. Stewardship and govern
 
 ## Status
 
-Development ended on 2026-12-13 and the source repository is archived (read-only). The specification is final at v1.1.1. The site, schemas, criteria, declaration viewer and browser pre-assessment remain available. The newsletter and email delivery of estimates were retired in December 2026; the site has no API, database or email service. The steward is PAICE.work PBC.
+Project status: Inactive (repostatus.org) since 2026-12-13. The framework has reached a stable, usable state and is no longer being actively developed. It is free to adopt, fork and build on. The specification is final at v1.1.1. The site, schemas, criteria, declaration viewer and browser pre-assessment remain available. The newsletter and email delivery of estimates were retired in December 2026; the site has no API, database or email service. The steward is PAICE.work PBC.
 
 ## Concepts
 
-- AI Posture (formally Aggregated Intelligence Posture): A framework for combined readiness in human-AI collaboration; the aggregate is the minimum over in-scope vectors. Kept as a reference framework; no longer under active development.
+- AI Posture (formally Aggregated Intelligence Posture): A framework for combined readiness in human-AI collaboration; the aggregate is the minimum over in-scope vectors. Available as a reference framework; Inactive, no longer actively developed.
 - Three vectors (v1.0): People (human-AI collaboration), Infrastructure (agent-readiness of digital presence), Regulation (AI-specific compliance readiness).
 - Five-level maturity model: N/A, Perceiving, Assessing, Integrating, Calibrating, Engineering. Level 0 is a falsifiable scope boundary. A contradicted N/A declaration invalidates the assertion.
 - Constraint rule: AI Posture equals the minimum of the in-scope vector levels. Structural, not a scoring choice. N/A vectors are excluded from the minimum.
@@ -63,6 +63,6 @@ Development ended on 2026-12-13 and the source repository is archived (read-only
 
 ## Links
 
-- GitHub: https://github.com/snapsynapse/ai-posture (archived, read-only)
+- GitHub: https://github.com/snapsynapse/ai-posture (Inactive)
 - Homepage: https://aiposture.org/
 - Spec canonical URL: https://aiposture.org/

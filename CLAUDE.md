@@ -8,8 +8,9 @@ AI Posture is an open framework/specification (the "Aggregated Intelligence Post
 model) for understanding and communicating AI readiness across three vectors —
 People, Infrastructure, Regulation — bounded by the weakest ("minimum-vector" rule).
 
-Development ended 2026-12-13. The repository is archived and the site stays online as
-a reference: a static spec site and an experimental client-side Bayesian
+Project status is Inactive (repostatus.org) since 2026-12-13: stable and usable, no
+longer actively developed. Describe repo state only in repostatus.org terms; GitHub
+archive state is a separate fact. The site stays online as a reference: a static spec site and an experimental client-side Bayesian
 pre-assessment. There is no backend. The newsletter and email delivery were retired in
 December 2026; `worker/` is undeployed reference source. Read `INTENT.md` "Closeout
 decision" and "Reopen criteria", and `RESTART.md`, before proposing any work.
@@ -21,8 +22,8 @@ Repo: https://github.com/snapsynapse/ai-posture (steward: PAICE.work PBC)
 
 The specification is final at v1.1.1. Site release v1.1.4 retains specification
 v1.1.1. Check `SPEC.md` and `CHANGELOG.md` for release history; inspect Git for
-checkout and remote state. An archived repository takes no pushes and runs no
-Actions: unarchive first. The steward declaration is historical and is not reissued.
+checkout and remote state. Once archived on GitHub, the repository takes no pushes and
+runs no Actions: unarchive first. The steward declaration is historical and is not reissued.
 
 ## Tech stack
 

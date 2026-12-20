@@ -402,6 +402,34 @@
       nav .links.mobile-compact a:not(.gh-star) { display: none; }
       nav .container { gap: 0.5rem; }
     }
+    .record-video {
+      position: relative;
+      display: block;
+      max-width: 860px;
+      margin: 0 auto 1rem;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #000;
+    }
+    .record-video img,
+    .record-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+    .record-video .play {
+      position: absolute; inset: 0; margin: auto;
+      width: 84px; height: 84px; border-radius: 50%;
+      background: rgba(0, 0, 0, 0.72); border: 2px solid #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .record-video .play svg { margin-left: 6px; }
+    .record-video:hover .play { background: var(--accent); }
+    .record-video:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .record-top { padding: 2rem 0 0; }
+    .record-caption { max-width: 860px; margin: 0 auto 1.5rem; font-size: 0.9rem; color: var(--text-muted); text-align: center; }
+    .transcript { max-width: 860px; margin: 0 auto 2rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; }
+    .transcript summary { cursor: pointer; font-weight: 600; }
+    .transcript p { margin-top: 0.75rem; color: var(--text-muted); }
+    .record-caption a { text-decoration: underline; text-underline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -435,7 +463,7 @@
     <p class="byline">
       Published <time datetime="2026-04-19">April 19, 2026</time>
       <span class="sep">&middot;</span>
-      Development ended <time id="development-ended" datetime="2026-12-13">December 13, 2026</time>
+      Inactive since <time id="development-ended" datetime="2026-12-13">December 13, 2026</time>
       <span class="sep">&middot;</span>
       <span class="version">v1.1.1</span>
       <span class="sep">&middot;</span>
@@ -448,10 +476,48 @@
   </div>
 </section>
 
+<section class="record-top" aria-labelledby="record-title">
+  <div class="container">
+    <h2 id="record-title" style="max-width: 860px; margin: 0 auto 1rem;">For the record</h2>
+    <!-- Works as a plain link without JavaScript. With it, the click swaps in the player
+         and nothing is requested from YouTube before that click.
+         The player plays position 19 of the series playlist, so a re-cut is swapped on
+         YouTube and this page never changes. data-video-id is the cut the page shipped
+         with: the fallback when YouTube's player script does not load. -->
+    <a class="record-video" id="record-video"
+       href="https://youtube.com/playlist?list=PLD3ZryqTzRWY"
+       data-playlist-id="PLD3ZryqTzRWY"
+       data-playlist-index="19"
+       data-video-id="VUzRej5rl0E"
+       data-video-title="AI Posture: for the record"
+       aria-label="Play video: AI Posture: for the record (3 minutes 14 seconds)">
+      <img src="/imgs/legacy-poster.jpg" width="1920" height="1080" alt="" loading="lazy">
+      <span class="play" aria-hidden="true">
+        <svg width="30" height="34" viewBox="0 0 30 34" fill="#fff" focusable="false"><path d="M0 0l30 17L0 34z"/></svg>
+      </span>
+    </a>
+    <p class="record-caption">3:14 &middot; recorded <time datetime="2026-12-19">December 19, 2026</time> &middot; <a href="https://youtube.com/playlist?list=PLD3ZryqTzRWY" target="_blank" rel="noopener">Watch on YouTube</a> (number 19 in the series) &middot; <a href="#transcript">Transcript</a> &middot; Playing loads the video from YouTube. Narration is a synthetic voice.</p>
+    <details class="transcript" id="transcript">
+      <summary>Transcript</summary>
+      <p>AI Posture is an open framework for stating how ready an organization is for AI, bounded by its weakest part.</p>
+      <p>The site argued that most maturity scores came from the vendor whose tools they scored. By June, AI Posture framed itself as the neutral alternative. It refuses to let a strong average hide a weak spot.</p>
+      <p>It grew out of the PAICE portfolio. Sam Rogers kept hitting the same snag: people had not yet built a mental model for the AI risks their businesses faced, and wanted a maturity model to point to. So in April of 2026, after extensive research and not finding any suitable models, Sam created AIPosture.org, using elements of the portfolio as its first reference implementations. The aim was to make an understandable difference, not to talk our own book.</p>
+      <p>AI Posture treats readiness as the minimum across three separate core problems. People, how well humans work with AI. Infrastructure, how ready systems are for agents. And Regulation, how fully AI obligations are met.</p>
+      <p>Each vector uses the same five levels, from Perceiving to Engineering. A vector can be ruled out of scope, but that is a claim too, and a contradicted one invalidates the whole assertion. The vector set is open: a new vector can join when it meets the published admission criteria.</p>
+      <p>What sets it apart is simplicity held to rigor. The posture is the minimum of the three levels, never the average. Calibrating on People but Perceiving on Regulation means Perceiving, full stop. An organization can never be stronger than its weakest function.</p>
+      <p>The steward practiced it in public. PAICE.work PBC rated its own site Perceiving overall. Infrastructure reached Integrating, but People and Regulation set the level.</p>
+      <p>The rules can be checked by machine, too. A reference validator that passes the steward's declaration flags it once its review date has gone by. Given an example that inflates the overall level, it fails, and names the vectors holding it back.</p>
+      <p>The specification and code were openly licensed in one public repository. It reached a stable, usable state, and is no longer actively developed.</p>
+      <p>The framework is free to adopt, fork and build on. But the collaborative pieces around it never caught on, and the mailing list, results database and other external dependencies were removed.</p>
+      <p>Three vectors, five levels, one level overall, bounded by the weakest. AI Posture is simple, and it is rigorous. For the record.</p>
+    </details>
+  </div>
+</section>
+
 <section id="project-status" aria-labelledby="status-title">
   <div class="container">
-    <h2 id="status-title">Project status: development has ended</h2>
-    <p>AI Posture is a finished, published framework. Active development ended on <time datetime="2026-12-13">December 13, 2026</time>, and the source repository is archived. The specification, schemas, criteria, papers, declaration checker and browser estimator on this site remain available to read and use under their open licenses.</p>
+    <h2 id="status-title">Project status: Inactive</h2>
+    <p>AI Posture is a finished, published framework. Its status is <a href="https://www.repostatus.org/#inactive">Inactive</a> since <time datetime="2026-12-13">December 13, 2026</time>: it has reached a stable, usable state and is no longer being actively developed. It is free to adopt, fork and build on. The specification, schemas, criteria, papers, declaration checker and browser estimator on this site remain available to read and use under their open licenses.</p>
     <p><strong>Why.</strong> AI Posture was built as an open standard with a companion estimator, to test whether organizations would adopt a shared, weakest-link way of stating AI readiness. The model held up as a way to think and communicate. Adoption as a product did not follow, so the steward, PAICE.work PBC, stopped developing it and kept it as a reference.</p>
     <p><strong>What changed.</strong> The update newsletter and the option to receive an estimate by email were retired in December 2026, along with the service and database behind them. This site no longer collects email addresses or stores assessment results. The estimator runs entirely in your browser.</p>
     <p>Nothing here is certification, legal advice or audit output. Questions about past data handling go to <a href="mailto:privacy@paice.work">privacy@paice.work</a>. See the <a href="/privacy/">privacy notice</a> for details.</p>
@@ -620,5 +686,86 @@ Next review: 2026-10-20
   </div>
 </footer>
 
+<script>
+  // Record video. Plays position N of the series playlist (data-playlist-id, data-playlist-index,
+  // counted from 1 as YouTube's playlist page numbers it), so a re-cut is swapped on YouTube
+  // without changing this page. Falls back to data-video-id, the cut this page shipped with.
+  (function () {
+    var link = document.getElementById('record-video');
+    if (!link) return;
+    // Following the caption's "Transcript" link opens the transcript.
+    var transcript = document.getElementById('transcript');
+    document.querySelectorAll('a[href="#transcript"]').forEach(function (a) {
+      a.addEventListener('click', function () { if (transcript) transcript.open = true; });
+    });
+    var title = link.dataset.videoTitle;
+    function singleFrame() {
+      var frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.dataset.videoId) + '?autoplay=1&rel=0';
+      frame.title = title;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      return frame;
+    }
+    link.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+      var holder = document.createElement('div');
+      holder.className = 'record-video';
+      link.replaceWith(holder);
+      var list = link.dataset.playlistId;
+      var at = parseInt(link.dataset.playlistIndex, 10) - 1;
+      var done = false;
+      var left = false;
+      function fallback() {
+        if (done) return;
+        done = true;
+        var frame = singleFrame();
+        holder.replaceChildren(frame);
+        frame.focus();
+      }
+      if (!list || !(at >= 0)) return fallback();
+      var target = document.createElement('div');
+      holder.appendChild(target);
+      var timer = setTimeout(fallback, 8000);
+      window.onYouTubeIframeAPIReady = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        new YT.Player(target, {
+          host: 'https://www.youtube-nocookie.com',
+          width: '100%',
+          height: '100%',
+          playerVars: { rel: 0 },
+          events: {
+            onReady: function (e) {
+              var frame = e.target.getIframe();
+              frame.title = title;
+              e.target.loadPlaylist({ list: list, listType: 'playlist', index: at });
+              frame.focus();
+            },
+            onStateChange: function (e) {
+              // YouTube's script resets the frame title; keep this page's.
+              var p = e.target;
+              p.getIframe().title = title;
+              // Play this project's video only. When the playlist moves on, cue this one again.
+              if (left) return;
+              if (e.data === YT.PlayerState.ENDED || (e.data === YT.PlayerState.PLAYING && p.getPlaylistIndex() !== at)) {
+                left = true;
+                var ids = p.getPlaylist();
+                if (ids && ids[at]) p.cueVideoById(ids[at]); else p.stopVideo();
+              }
+            }
+          }
+        });
+      };
+      var api = document.createElement('script');
+      api.src = 'https://www.youtube.com/iframe_api';
+      api.onerror = function () { clearTimeout(timer); fallback(); };
+      document.head.appendChild(api);
+    });
+  })();
+</script>
 </body>
 </html>

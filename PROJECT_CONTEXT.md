@@ -51,11 +51,11 @@ separated from normative spec language.
 
 ## Current status
 
-Development ended 2026-12-13; the repository is archived and the site stays online as
-a reference. Specification is final at v1.1.1; site release v1.1.4. The newsletter and
-email delivery were retired in December 2026 and the site has no backend. Write about
-the project in the past tense for development and the present tense for what the site
-still offers. `RESTART.md` says what a restart needs; `INTENT.md` records the decision.
+Project status is Inactive (repostatus.org) since 2026-12-13: stable and usable, no
+longer actively developed. The site stays online as a reference. Specification is final at v1.1.1; site release v1.1.4. The newsletter and
+email delivery were retired in December 2026 and the site has no backend. Describe
+repo state only in repostatus.org terms; GitHub archive state is a separate fact. Use
+the present tense for what the framework is and offers, and the past tense for history. `RESTART.md` says what a restart needs; `INTENT.md` records the decision.
 
 ## Steward declaration
 

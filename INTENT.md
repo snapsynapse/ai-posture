@@ -33,7 +33,7 @@ Decided by Sam on 2026-12-13 and extended on 2026-12-19. Development has ended. 
 
 ## Operating posture
 
-Nothing is maintained on a schedule. The repository is archived, so changes require unarchiving first. The site on GitHub Pages, the domain registration and DNS at Namecheap, and the PostHog project keep running unattended; the steward remains responsible for the published privacy notice and for mail to privacy@paice.work.
+Nothing is maintained on a schedule. Once the repository is archived on GitHub, changes require unarchiving first. The site on GitHub Pages, the domain registration and DNS at Namecheap, and the PostHog project keep running unattended; the steward remains responsible for the published privacy notice and for mail to privacy@paice.work.
 
 The pre-assessment remains a clearly labelled experimental estimator. It is not evidence of adoption or validated predictive power.
 
@@ -102,13 +102,13 @@ Planned: a separate implementations page will be published when a second impleme
 
 ## Governance
 
-Stewarded by PAICE.work PBC. A transition to an independent steward (PAICE Foundation) was planned and never timed; it is not being pursued for an archived project.
+Stewarded by PAICE.work PBC. A transition to an independent steward (PAICE Foundation) was planned and never timed; it is not being pursued for an Inactive project.
 
 Steward responsibilities:
 
 - Own the canonical URL (aiposture.org), keep it resolving, and keep its privacy notice accurate
 - Answer privacy@paice.work
-- While archived, no contribution triage or recalibration takes place; the earlier duties (maintain SPEC.md, triage contributions, publish recalibrations) resume only on restart
+- While the project is Inactive, no contribution triage or recalibration takes place; the earlier duties (maintain SPEC.md, triage contributions, publish recalibrations) resume only on restart
 
 Non-responsibilities:
 

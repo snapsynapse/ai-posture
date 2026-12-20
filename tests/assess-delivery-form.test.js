@@ -30,7 +30,7 @@ test('assess app keeps the local export paths', () => {
 
 test('assess page carries no delivery styles and states the project status', () => {
   assert.doesNotMatch(ASSESS_HTML, /\.delivery/);
-  assert.match(ASSESS_HTML, /Development of AI Posture ended in December 2026/);
+  assert.match(ASSESS_HTML, /AI Posture has been Inactive since December 2026/);
   assert.match(ASSESS_HTML, /results are not stored or emailed/);
 });
 

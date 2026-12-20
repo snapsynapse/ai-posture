@@ -23,7 +23,7 @@ test('landing page makes no API, storage or analytics call', () => {
 
 test('landing page states the project status and why', () => {
   assert.match(HOME, /<section id="project-status"/);
-  assert.match(HOME, /Project status: development has ended/);
+  assert.match(HOME, /Project status: Inactive/);
   assert.match(HOME, /<time datetime="2026-12-13">December 13, 2026<\/time>/);
   assert.match(HOME, /no longer collects email addresses or stores assessment results/);
   assert.match(HOME, /<section id="project-status"[\s\S]*?href="\/privacy\/"[\s\S]*?<\/section>/);
