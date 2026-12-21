@@ -181,3 +181,19 @@ test('PRIV-R1 omits unknown session-entry fields regardless of value type', () =
     assert.deepEqual(result.properties, { $referrer: '$direct' });
   }
 });
+
+test('analytics does not start from a local copy of the pre-assessment page', () => {
+  const source = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]).find(script => script.includes('posthog.init('));
+  function started(hostname) {
+    let calls = 0;
+    const posthog = { __loaded: true, init() { calls++; } };
+    vm.runInNewContext(source, { window: { posthog }, posthog, document: {}, URL, location: { hostname } });
+    return calls === 1;
+  }
+  for (const local of ['localhost', '127.0.0.1', '[::1]', '', 'docs.localhost']) {
+    assert.equal(started(local), false, `analytics started on "${local}"`);
+  }
+  for (const live of ['aiposture.org', 'localhost.example.com', 'notlocalhost', 'snapsynapse.github.io']) {
+    assert.equal(started(live), true, `analytics did not start on "${live}"`);
+  }
+});

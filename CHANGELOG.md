@@ -21,6 +21,7 @@ Estimator engine 1.2.0. A final pass on the experimental pre-assessment, made af
 - JSON artifact and `estimate-result.schema.json`: optional top-level `calibration_notice` and `answers`, and per vector `confidence`, `low_confidence`, `level_basis`, `answers_conflict`, `capped_from`, `questions_asked` and `next_level`. Artifacts from engines 1.0.0 and 1.1.0 remain valid. The retired Worker's reference validator in `worker/` accepts the same optional fields.
 - Saved-answer draft format stays 1.0.0. A draft completed under 1.1.0 may be asked further questions when restored.
 - Analytics events and their properties are unchanged. A vector set by the baseline rule is reported to analytics at Perceiving.
+- Analytics: the pre-assessment page does not start PostHog when opened from a local copy (localhost, a loopback address, `*.localhost` or a file path), so development, tests and screen recordings send nothing to the live project. Behaviour on aiposture.org is unchanged, and so are the events, their properties and the privacy notice.
 - Layout: the vector label is wider at phone width so "Infrastructure" is no longer clipped.
 
 ## v1.1.4 release - 2026-12-21
