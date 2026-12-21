@@ -212,3 +212,19 @@ Effects of leaving Cloudflare:
 - Cloudflare zone analytics, the source of the traffic figures above, are no longer available.
 
 Not verified: a browser run of the published pre-assessment, and which events PostHog receives from it.
+
+## Addendum, 2026-12-21: after pull request 4
+
+Publication:
+- Pull request 4 merged to main as `5604c6e`. Run 50574809207 deployed it at 2026-12-20 03:32 UTC. It carried privacy and terms v0.3.1, the project record video on the homepage and README, and the status wording in repostatus.org terms.
+
+HTTPS and the Pages source:
+- On 2026-12-21 GitHub Pages reported the certificate as approved for `aiposture.org` and `www.aiposture.org`, expiring 2027-03-20, with "Enforce HTTPS" on. http redirects to https.
+- Between the 2026-12-20 deploy and 2026-12-21, the Pages source changed from "GitHub Actions" to "Deploy from a branch", `main` at `/docs`. The API reports `build_type: legacy`. The change dropped the site the workflow had published, and no branch build ran after it, so the site returned GitHub's 404 page for about a day.
+- A branch build was requested through the API on 2026-12-21. Run 50851903762 (`pages-build-deployment`) waited for approval on the `github-pages` environment, was approved, and published `5604c6e`. The site answered 200 over https afterwards.
+- Branch builds are gated by the same required reviewer as the workflow deploy. A push to main now starts both `pages-build-deployment` and the `deploy` job in `.github/workflows/pages.yml`. How the `deploy` job behaves while the source is a branch was not observed before this addendum was written.
+
+Cloudflare:
+- Public resolvers return Namecheap's nameservers for the domain. Whether the unused `aiposture.org` zone has been removed from the Cloudflare account was not confirmed from the repository side.
+
+Still not verified: a browser run of the published pre-assessment, the events PostHog receives from it, and whether the homepage video stays on itself at the end.

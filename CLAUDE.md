@@ -35,10 +35,11 @@ runs no Actions: unarchive first. The steward declaration is historical and is n
 - CI: `.github/workflows/pages.yml` runs Node 26 and Python 3.12 tests for pull
   requests and main pushes. Its main-only Pages deployment depends on root, Worker
   and SHACL runtime suites and on required-reviewer approval in the `github-pages`
-  environment. See README for SHACL test setup. Pages reports `build_type: workflow`
-  as of 2026-11-30; main has no ruleset-required checks. See
-  `audits/2026-11-30-source-runtime-reconciliation.md` for current source versus
-  runtime state.
+  environment. See README for SHACL test setup. Since 2026-12-21 the Pages source is
+  "Deploy from a branch", `main` at `/docs` (`build_type: legacy`): the site is
+  published by GitHub's `pages-build-deployment` run, which waits for the same
+  `github-pages` approval. main has no ruleset-required checks. See the 2026-12-21
+  addendum in `audits/2026-12-18-inactive-closeout-inventory.md`.
 
 ## Directory layout
 
