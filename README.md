@@ -60,7 +60,7 @@ https://aiposture.org/
 
 ## Reference implementations (non-normative)
 
-[PAICE.work](https://paice.work/), [Siteline](https://siteline.to/), and [EveryAILaw](https://everyailaw.com/) are steward-produced examples for the People, Infrastructure, and Regulation vectors respectively. They are not required or preferred by the specification. The artifact class and published criteria are the requirements; any conforming implementation is valid.
+[PAICE.work](https://paice.work/), [Siteline](https://siteline.to/), and [EveryAILaw](https://everyailaw.com/) are steward-produced examples for the People, Infrastructure, and Regulation vectors respectively. They are not required or preferred by the specification. The artifact class and published criteria are the requirements; any conforming implementation is valid. Siteline has been Unsupported (repostatus.org) since December 2026 and no longer runs scans; its site stays up as a record.
 
 ## Repo layout
 
@@ -126,7 +126,7 @@ To update the spec:
 
 ## Analytics and privacy
 
-The pre-assessment page uses PostHog in cookie-less mode; no other page loads analytics. No cross-session user stitching, no autocapture, no session recording. Event payloads record question identifiers and aggregate posture outcomes only, never answer content. Pre-assessment state persists in `sessionStorage` while the tab is open and is never transmitted during the flow.
+The pre-assessment page uses PostHog in cookie-less mode; no other page loads analytics. It does not start from a local copy of the page (localhost, a loopback address, `*.localhost` or a file path), so running the site locally sends nothing. No cross-session user stitching, no autocapture, no session recording. Event payloads record question identifiers and aggregate posture outcomes only, never answer content. Pre-assessment state persists in `sessionStorage` while the tab is open and is never transmitted during the flow.
 
 The assessment runtime now treats tracking flags as part of the persisted draft state so reloads and reruns do not double-count or suppress completion events. Stored draft payloads are normalized on load, and malformed steps are dropped rather than trusted.
 

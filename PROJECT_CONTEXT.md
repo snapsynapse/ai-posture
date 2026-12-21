@@ -47,7 +47,9 @@ separated from normative spec language.
 - Repo: https://github.com/snapsynapse/ai-posture
 - Related vectors (reference implementations): PAICE.work (People) —
   https://paice.work/ · Siteline (Infrastructure) — https://siteline.to/ ·
-  EveryAILaw (Regulation) — https://everyailaw.com/
+  EveryAILaw (Regulation) — https://everyailaw.com/ . Siteline has been Unsupported
+  (repostatus.org) since December 2026 and no longer runs scans; do not describe it as
+  an available service.
 
 ## Current status
 

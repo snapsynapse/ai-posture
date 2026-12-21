@@ -1,4 +1,4 @@
-// AIP Pre-Assessment — Bayesian engine + prior construction
+// AI Posture pre-assessment — Bayesian engine + prior construction
 // Version: 1.2.0
 // Pure functions. No DOM. No I/O. Easy to unit-test in isolation.
 
@@ -413,7 +413,7 @@
     return { done: true, reason: 'confident' };
   }
 
-  // AIP aggregate: min over in-scope vector modes. N/A vectors excluded.
+  // AI Posture aggregate: min over in-scope vector modes. N/A vectors excluded.
   // If a vector is skip'd (L0 enforced), it is NOT in-scope and excluded.
   function aggregateAIPosture(modes, inScope) {
     var vals = [];

@@ -75,7 +75,8 @@ To rebuild:
 - No independent steward. The PAICE Foundation transition was planned and never timed.
 - No verification process exists for the `verified` assertion basis; it stays reserved and invalid.
 - The V2 backlog in `ROADMAP.md` was never started.
-- The assistant guide manifest is anchored to the v1.1.2 release.
+- The assistant guide manifest is anchored to the v1.1.2 release. The guide itself was last reviewed on 2026-09-05: it still declares `status: active` and describes the steward declaration's regulation review as ongoing, which the closeout ended. It was left as published because changing it means a new guide version, hash and immutable release. Read it with `INTENT.md` "Closeout decision" beside it.
+- Siteline, the steward's Infrastructure example, has been Unsupported (repostatus.org) since December 2026 and no longer runs scans. `CONTRIBUTING.md` marks its hosted-site assessment step as unavailable. The terms page still links it as a reference product.
 
 ## Where the record is
 

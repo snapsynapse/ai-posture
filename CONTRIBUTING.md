@@ -54,6 +54,8 @@ Update CHANGELOG.md for public standards language, scoring behavior, metadata su
 
 ## Hosted-site Siteline assessment
 
+No longer available. Siteline has been Unsupported (repostatus.org) since December 2026 and its scanning service is closed, so this step cannot be run. The guidance below is kept as the practice that applied while the service ran; the reconciliation rules in it still describe how to treat any external scanner's findings.
+
 For changes to the hosted site or its machine-readable surfaces, assess the canonical site at https://aiposture.org/ with Siteline before delivery review and after an authorized deployment. Retrieve an existing result when appropriate; respect scan limits and cached-result timestamps.
 
 - Retain the result ID, scan timestamp, scanner and rubric versions, grade, score, findings, and repository commit. A shareable result requires confirmed storage.
