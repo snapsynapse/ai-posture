@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.1.4 release - prepared 2026-12-19
+## v1.1.4 release - 2026-12-21
 
 Closeout release. Development ended 2026-12-13; the repository is to be archived after publication. No normative specification, schema, criteria, scoring, likelihood or aggregation change. Specification remains v1.1.1.
 
@@ -16,6 +16,8 @@ Closeout release. Development ended 2026-12-13; the repository is to be archived
 - Record video: the home page and README link the project record video, number 19 in the "for the record" playlist. The home page player loads from YouTube only on click; privacy notice v0.3.1 adds an "Embedded video" section covering it and the existing papers page embed.
 - Status wording: repository docs, the site and llms.txt describe project state in repostatus.org terms (Inactive: stable, usable, no longer actively developed) and no longer state that the repository is archived, which is a separate GitHub fact.
 - Added SECURITY.md and RESTART.md. INTENT v0.3.0 records the decision; v0.3.1 records the hosting change.
+- Publishing: since 2026-12-21 GitHub Pages builds the site from the `main` branch's `docs/` folder, gated by an approval on the `github-pages` environment. The workflow's `deploy` job was removed; `.github/workflows/pages.yml`, renamed "Test", only runs the root, Worker and SHACL suites. HTTPS is enforced with a GitHub-issued certificate.
+- ROADMAP, RESTART and the closeout inventory record the final state; ROADMAP items 11 and 14 are closed with the project.
 - The assistant guide, its manifest and hash anchor are unchanged.
 
 ## Unreleased local security remediation - 2026-10-26
