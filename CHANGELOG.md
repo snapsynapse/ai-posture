@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased - estimator engine 1.2.0 - 2026-12-21
+## v1.1.5 release - 2026-12-21
 
-Pre-assessment changes made after the v1.1.4 closeout release and not yet released. No change to the normative specification (v1.1.1), the likelihood tables, the priors, the rubric or minimum-vector aggregation. Question text is unchanged; the question bank gains explanatory help text and reworded top answer options (bank version 1.1.0). This is a stopping-rule, reporting-rule and disclosure change, not a recalibration; the tables remain expert-elicited and uncalibrated.
+Estimator engine 1.2.0. A final pass on the experimental pre-assessment, made after the v1.1.4 closeout release by owner decision. The project stays Inactive; this is not a restart. No change to the normative specification (v1.1.1), the likelihood tables, the priors, the rubric or minimum-vector aggregation. Question text is unchanged; the question bank gains explanatory help text and reworded top answer options (bank version 1.1.0). This is a stopping-rule, reporting-rule and disclosure change, not a recalibration; the tables remain expert-elicited and uncalibrated.
 
 - Baseline first: each in-scope vector opens with its baseline question (I1, R1 or P1). Under engine 1.1.0 two top answers (I3 and I5, or P3 and P4) reported Engineering at 0.87 without asking whether a baseline scan or assessment existed.
 - Baseline rule: if the baseline answer is anything other than yes (no, in progress, or not sure), the vector closes at once and reports Perceiving (owner decisions, 2026-12-21: cap at Perceiving, applied to every level above it). The rubric makes the baseline the Assessing artifact, so no higher level is reported without it. Such a level is set by rule, not estimated: it carries no probability and is marked `level_basis: baseline_rule`. A draft saved under 1.1.0 can hold other answers ahead of the baseline one; there the posterior is published as computed, the reported level is still Perceiving, and the level the answers pointed at is recorded in `capped_from`. This rule alters reported levels, and therefore the minimum-vector aggregate, for the same answers.
