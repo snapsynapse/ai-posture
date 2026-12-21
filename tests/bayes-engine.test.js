@@ -143,13 +143,20 @@ function everyOpenerPrior(B) {
   return priors;
 }
 
-test('engine 1.2.0: no in-scope vector closes on fewer than two answers, on any path', () => {
+test('engine 1.2.0: the baseline question is asked first and an estimate needs two more answers', () => {
   const B = loadBayes();
   assert.equal(B.MIN_QUESTIONS, 2);
   for (const priors of everyOpenerPrior(B)) {
     for (const vector of B.VECTORS) {
       for (const end of walkVector(B, vector, priors[vector])) {
-        assert.ok(end.answered.length >= 2, `${vector} closed after ${end.answered.join(',') || 'no questions'}`);
+        const gate = B.GATE_QUESTIONS[vector];
+        assert.equal(end.answered[0], gate, `${vector} opened with ${end.answered[0]}`);
+        if (B.baselineDenied(vector, end.steps)) {
+          assert.deepEqual(end.answered, [gate], `${vector}: a denied baseline spends no further answers`);
+          assert.equal(end.reason, 'baseline');
+        } else {
+          assert.ok(end.answered.length >= 3, `${vector} estimated from ${end.answered.join(',')}`);
+        }
         assert.ok(end.answered.length <= 5);
       }
     }
@@ -219,19 +226,28 @@ test('engine 1.2.0: on every path, a reported level above Perceiving has an affi
 test('engine 1.2.0: a denied baseline always reports Perceiving, at every computed level', () => {
   const B = loadBayes();
   assert.equal(B.GATE_LEVEL, 2);
-  const cappedFrom = new Set();
   for (const priors of everyOpenerPrior(B)) {
     for (const vector of B.VECTORS) {
       for (const end of walkVector(B, vector, priors[vector])) {
         if (!B.baselineDenied(vector, end.steps)) continue;
-        const reported = B.reportedLevel(vector, end.posterior, end.steps);
-        assert.equal(reported.level, 1, `${vector} on ${end.answered.join(',')}`);
-        assert.equal(reported.capped, reported.computedLevel >= 2);
-        if (reported.capped) cappedFrom.add(reported.computedLevel);
+        assert.equal(B.reportedLevel(vector, end.posterior, end.steps).level, 1, `${vector} on ${end.answered.join(',')}`);
       }
     }
   }
-  assert.deepEqual([...cappedFrom].sort(), [2, 3, 4, 5], 'the cap is reachable from every level above Perceiving');
+  // Drafts saved by engine 1.1.0 can hold other answers before the baseline
+  // one, so the cap must hold whatever the posterior says.
+  for (const vector of B.VECTORS) {
+    for (let computed = 1; computed <= 5; computed++) {
+      const posterior = [0, 0, 0, 0, 0, 0];
+      posterior[computed] = 1;
+      for (const optIdx of [1, 2, 3]) {
+        const reported = B.reportedLevel(vector, posterior, [{ qid: B.GATE_QUESTIONS[vector], optIdx }]);
+        assert.deepEqual({ ...reported }, { level: 1, computedLevel: computed, capped: computed >= 2 });
+      }
+      const affirmed = B.reportedLevel(vector, posterior, [{ qid: B.GATE_QUESTIONS[vector], optIdx: 0 }]);
+      assert.deepEqual({ ...affirmed }, { level: computed, computedLevel: computed, capped: false });
+    }
+  }
 });
 
 test('engine 1.2.0: likelihood tables and priors are untouched by the stopping guards', () => {

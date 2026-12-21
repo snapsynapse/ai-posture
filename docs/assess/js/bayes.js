@@ -11,11 +11,13 @@
   var TILT_CAP = 0.10; // max 10% total probability mass moved per opener on a non-primary vector
   var STOP_THRESHOLD = 0.70;
   // Engine 1.2.0 stopping guards. Neither changes a likelihood or a prior.
-  // A vector is not closed on the opener alone or on a single answer.
+  // A level is not estimated from the opener alone or from a single answer:
+  // beyond the baseline question, at least this many bank answers are needed.
+  // A denied baseline is the exception; it sets the level by rule.
   var MIN_QUESTIONS = 2;
   // Levels are cumulative: every level from Assessing up presupposes the
-  // baseline artifact the first bank question asks about. Before a vector is
-  // closed at GATE_LEVEL or above, that question must have been answered.
+  // baseline artifact the first bank question asks about. That question is
+  // asked first; without a yes, no level at GATE_LEVEL or above is reported.
   var GATE_LEVEL = 2;
   var GATE_QUESTIONS = { Infrastructure: 'I1', Regulation: 'R1', People: 'P1' };
   // Level reported when the answers point at GATE_LEVEL or above but the
@@ -391,21 +393,22 @@
     for (var j = 0; j < bankIds.length; j++) if (!asked[bankIds[j]]) remaining.push(bankIds[j]);
     if (remaining.length === 0) return { done: true, reason: 'exhausted' };
 
-    var confident = maxProbability(posterior) >= STOP_THRESHOLD;
+    // The baseline answer is decisive, so it is asked first: a denial settles
+    // the vector at once and no further answer is spent on it.
+    var gate = GATE_QUESTIONS[vector];
+    if (gate && !asked[gate] && remaining.indexOf(gate) >= 0 && likelihoods.questions[gate]) {
+      return { done: false, qid: gate, reason: 'gate' };
+    }
+    if (baselineDenied(vector, answered)) return { done: true, reason: 'baseline' };
+
     var reason = null;
-    if (answeredIds.length < MIN_QUESTIONS) reason = 'minimum';
-    else if (baselineDenied(vector, answered)) return { done: true, reason: 'baseline' };
-    else if (!confident) reason = 'uncertain';
+    var estimating = answeredIds.length - (gate && asked[gate] ? 1 : 0);
+    if (estimating < MIN_QUESTIONS) reason = 'minimum';
+    else if (maxProbability(posterior) < STOP_THRESHOLD) reason = 'uncertain';
     if (reason) {
       var qid = selectNextQuestion(posterior, remaining, likelihoods);
       if (qid == null) return { done: true, reason: 'exhausted' };
       return { done: false, qid: qid, reason: reason };
-    }
-
-    var gate = GATE_QUESTIONS[vector];
-    if (gate && !asked[gate] && remaining.indexOf(gate) >= 0 &&
-        likelihoods.questions[gate] && modeLevel(posterior) >= GATE_LEVEL) {
-      return { done: false, qid: gate, reason: 'gate' };
     }
     return { done: true, reason: 'confident' };
   }

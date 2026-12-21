@@ -426,7 +426,9 @@ test('retired delivery: the result screen offers no email form and makes no netw
   function visit(node) { nodes.push(node); node.children.forEach(visit); }
   visit(root);
   assert.equal(nodes.some(node => node.tagName === 'form'), false);
-  assert.equal(nodes.some(node => node.tagName === 'input'), false);
+  // The one input is the optional scope label: plain text, kept in the browser.
+  const inputs = nodes.filter(node => node.tagName === 'input');
+  assert.deepEqual(inputs.map(node => [node.attributes.type, node.attributes.id]), [['text', 'scope-label']]);
   assert.equal(nodes.some(node => /delivery/.test(String(node.className || ''))), false);
   assert.match(root.textContent, /Download JSON/);
   assert.match(root.textContent, /Copy summary/);
@@ -518,20 +520,22 @@ test('engine 1.2.0: top answers reach Engineering only through the baseline chec
     assert.ok(ids.includes({ Infrastructure: 'I1', Regulation: 'R1', People: 'P1' }[vector]), `${vector}: ${ids.join(',')}`);
     assert.ok(ids.length >= 3, `${vector} needs more than two clicks for Engineering`);
   }
-  assert.ok(asked.some(a => a.reason === 'gate'), 'the baseline check is asked as a gate');
+  for (const vector of ['Infrastructure', 'Regulation', 'People']) {
+    assert.equal(asked.find(a => a.vector === vector).reason, 'gate', vector + ' opens with its baseline question');
+  }
   assert.equal(hooks.buildJsonArtifact().aggregate.level, 5);
 });
 
-test('engine 1.2.0: an opener that used to settle People alone now asks its bank', () => {
+test('engine 1.2.0: an opener that used to settle People alone now asks its baseline question', () => {
   const { hooks } = loadRuntime();
   const asked = runFlow(hooks, [
     { type: 'opener', id: 'O1', value: 'c', skip: false },
     { type: 'opener', id: 'O2', value: ['eu'], skip: false },
     { type: 'opener', id: 'O3', value: 'a', skip: false }
   ], question => question.options.findIndex(opt => /^No\b/.test(opt.label)));
-  assert.ok(asked.filter(a => a.vector === 'People').length >= 2);
+  assert.deepEqual(asked.filter(a => a.vector === 'People').map(a => a.qid), ['P1']);
   const artifact = hooks.buildJsonArtifact();
-  for (const vector of Object.values(artifact.vectors)) assert.ok(vector.questions_asked >= 2);
+  for (const vector of Object.values(artifact.vectors)) assert.equal(vector.questions_asked, 1);
 });
 
 test('engine 1.2.0: result shows probability, question count and next-level evidence', async () => {
@@ -621,7 +625,7 @@ test('engine 1.2.0: artifacts from engine 1.1.0 remain valid without the new fie
   assert.equal(isValidPayload(artifact), false);
 });
 
-test('engine 1.2.0: top answers with the baseline denied are capped at Perceiving', async () => {
+test('engine 1.2.0: a denied baseline closes the vector at Perceiving after one question', async () => {
   const { isValidPayload } = await import('../worker/src/deliver.js');
   const { hooks, root } = loadRuntime();
   const gates = ['I1', 'R1', 'P1'];
@@ -630,39 +634,30 @@ test('engine 1.2.0: top answers with the baseline denied are capped at Perceivin
   hooks.renderResult();
   const artifact = hooks.buildJsonArtifact();
 
-  let capped = 0;
+  assert.deepEqual(asked.map(a => a.qid), ['I1', 'R1', 'P1'], 'no answer is spent after a denial');
   for (const [name, vector] of Object.entries(artifact.vectors)) {
-    assert.equal(vector.level, 1, name + ' reports Perceiving with the baseline denied');
-    if (!vector.answers_conflict) { assert.equal(vector.capped_from, null); continue; }
-    capped++;
     assert.equal(vector.level, 1, name);
-    assert.equal(vector.level_name, 'Perceiving', name);
-    assert.ok(vector.capped_from.level >= 2, name);
-    assert.equal(vector.posterior[vector.capped_from.level], Math.max(...vector.posterior), 'posterior is kept as computed');
-    assert.equal(vector.confidence, null, 'a capped level carries no probability');
-    assert.equal(vector.low_confidence, true, name);
-    assert.ok(vector.questions_asked < 5, name + ' closes once the baseline is denied');
+    assert.equal(vector.level_basis, 'baseline_rule', name);
+    assert.equal(vector.confidence, null, 'a level set by rule carries no probability');
+    assert.equal(vector.low_confidence, false, 'and is not an uncertain estimate');
+    assert.equal(vector.questions_asked, 1);
     assert.equal(vector.next_level.level, 2);
-    assert.equal(root.textContent.includes(name + ' - Perceiving'), true, 'checklist follows the capped level');
   }
-  assert.ok(capped > 0, 'the conflict is reachable');
-  assert.equal(artifact.aggregate.level, 1, 'the cap flows into the minimum-vector aggregate');
-  assert.ok(artifact.constraining_vectors.some(name => artifact.vectors[name].answers_conflict));
-  assert.ok(artifact.constraining_vectors.every(name => artifact.vectors[name].level === 1));
-  assert.ok(asked.some(a => a.reason === 'gate'));
+  assert.equal(artifact.aggregate.level, 1);
   assert.equal(root.textContent.includes('AI Posture: Perceiving'), true);
-  assert.equal(root.textContent.includes('Baseline not confirmed: '), true);
-  assert.match(root.textContent, /capped at Perceiving until that baseline exists/);
-  assert.match(root.textContent, /capped from (Assessing|Integrating|Calibrating|Engineering), baseline not confirmed/);
+  assert.equal(root.textContent.includes('Baseline not confirmed: Infrastructure, Regulation, People.'), true);
+  assert.match(root.textContent, /Set by the baseline answer after 1 question\./);
+  assert.equal(root.textContent.includes('Low confidence'), false);
   assert.equal(isValidPayload(artifact), true);
 
   const forged = JSON.parse(JSON.stringify(artifact));
-  const name = Object.keys(forged.vectors).find(key => forged.vectors[key].answers_conflict);
-  forged.vectors[name].capped_from = null;
-  assert.equal(isValidPayload(forged), false, 'a conflict without capped_from is rejected');
+  forged.vectors.People.level_basis = 'estimate';
+  forged.vectors.People.confidence = 0.9;
+  forged.vectors.People.level_basis = 'baseline_rule';
+  assert.equal(isValidPayload(forged), false, 'a rule-set level cannot carry a probability');
 });
 
-test('engine 1.2.0: a mid-level estimate with the baseline in progress is capped too', async () => {
+test('engine 1.2.0: a draft from engine 1.1.0 with answers before the baseline is capped', async () => {
   const { isValidPayload } = await import('../worker/src/deliver.js');
   const { hooks, root } = loadRuntime();
   hooks.setState({ version: '1.0.0', steps: UNKNOWN_OPENERS.concat([
@@ -679,6 +674,133 @@ test('engine 1.2.0: a mid-level estimate with the baseline in progress is capped
   assert.equal(regulation.level, 1);
   assert.equal(regulation.answers_conflict, true);
   assert.equal(regulation.capped_from.level_name, 'Integrating');
-  assert.equal(root.textContent.includes('The answers pointed at Integrating'), true);
+  assert.equal(root.textContent.includes('The other answers pointed at Integrating'), true);
+  assert.match(root.textContent, /baseline not confirmed, capped from Integrating/);
+  assert.equal(regulation.level_basis, 'baseline_rule');
+  assert.equal(regulation.confidence, null);
+  assert.equal(regulation.low_confidence, false);
+
+  const forged = hooks.buildJsonArtifact();
+  forged.vectors.Regulation.capped_from = null;
+  assert.equal(isValidPayload(forged), false, 'a conflict without capped_from is rejected');
   assert.equal(isValidPayload(hooks.buildJsonArtifact()), true);
+});
+
+test('engine 1.2.0: every bank question explains its terms, and the question screen shows it', () => {
+  for (const [vector, bank] of Object.entries(QUESTIONS.banks)) {
+    for (const question of bank) {
+      assert.ok(typeof question.help === 'string' && question.help.length >= 60, `${vector} ${question.id} needs help text`);
+      assert.doesNotMatch(question.help, /\u2014|must|shall|certif/i, `${question.id} help stays plain and non-normative`);
+    }
+  }
+  const { hooks, root } = loadRuntime();
+  hooks.setState({ version: '1.0.0', steps: UNKNOWN_OPENERS });
+  hooks.render();
+  const first = QUESTIONS.banks.Infrastructure.find(q => q.id === 'I1');
+  assert.equal(root.textContent.includes(first.text), true, 'the baseline question comes first');
+  assert.equal(root.textContent.includes('What this means: ' + first.help), true);
+});
+
+test('engine 1.2.0: scope and date appear on the result, in the summary and in the JSON', async () => {
+  const { isValidPayload } = await import('../worker/src/deliver.js');
+  const { hooks, root } = loadRuntime();
+  hooks.setState(completedState());
+  hooks.renderResult();
+  const today = new Date();
+  const stamp = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+  assert.equal(root.textContent.includes('Estimated on ' + stamp), true);
+  assert.equal(root.textContent.includes('  Date: ' + stamp), true);
+  assert.equal(root.textContent.includes('Scope:'), false, 'no scope line until one is typed');
+  assert.equal(hooks.buildJsonArtifact().scope.label, null);
+
+  const nodes = [];
+  (function visit(node) { nodes.push(node); node.children.forEach(visit); })(root);
+  const input = nodes.find(node => node.tagName === 'input');
+  assert.equal(input.attributes.maxlength, '120');
+  input.listeners.input({ target: { value: '  EMEA   retail\nbanking ' + 'x'.repeat(200) } });
+
+  const label = hooks.buildJsonArtifact().scope.label;
+  assert.equal(label.length <= 120, true);
+  assert.equal(label.startsWith('EMEA retail banking x'), true, 'whitespace is collapsed');
+  assert.equal(root.textContent.includes('Scope: EMEA retail banking'), true, 'header updates as the user types');
+  assert.equal(root.textContent.includes('  Scope: EMEA retail banking'), true, 'summary updates as the user types');
+  assert.equal(hooks.getState().scopeLabel, label);
+  assert.equal(isValidPayload(hooks.buildJsonArtifact()), true);
+});
+
+test('engine 1.2.0: the answers given are listed on the result and exported, never tracked', async () => {
+  const { isValidPayload } = await import('../worker/src/deliver.js');
+  const { hooks, root, captured } = loadRuntime();
+  hooks.setState(completedState());
+  hooks.render();
+  const artifact = JSON.parse(JSON.stringify(hooks.buildJsonArtifact()));
+
+  assert.deepEqual(artifact.answers.map(a => a.id),
+    ['O1', 'O2', 'O3', 'I1', 'I2', 'I3', 'I4', 'R1', 'R2', 'R3', 'R4', 'P1', 'P2', 'P3', 'P5']);
+  assert.deepEqual(JSON.parse(JSON.stringify(artifact.answers[1])), {
+    id: 'O2', vector: 'Regulation', question: QUESTIONS.openers[1].text,
+    answer_keys: ['eu'], answers: ['European Union'], out_of_scope: false
+  });
+  assert.deepEqual(artifact.answers[6].answers, ['Informal review, no declared cadence.']);
+  assert.equal(root.textContent.includes('Your answers (15)'), true);
+  assert.equal(root.textContent.includes('Informal review, no declared cadence.'), true);
+  assert.match(root.textContent, /Answers: O1=a O2=eu O3=a I1=a I2=a I3=a I4=b /);
+  assert.equal(root.textContent.includes('The JSON file includes your answers'), true);
+  assert.equal(isValidPayload(artifact), true);
+
+  const sent = JSON.stringify(captured);
+  assert.equal(/answer_keys|European Union|scope_label|scopeLabel|"scope"/i.test(sent), false, 'analytics carries no answers or scope');
+
+  const { hooks: na } = loadRuntime();
+  na.setState(allNaState());
+  const naArtifact = JSON.parse(JSON.stringify(na.buildJsonArtifact()));
+  assert.deepEqual(naArtifact.answers.map(a => a.out_of_scope), [true, true, true]);
+  assert.equal(isValidPayload(naArtifact), true);
+});
+
+test('engine 1.2.0: the top option of every bank question names evidence that could be shown', () => {
+  for (const [vector, bank] of Object.entries(QUESTIONS.banks)) {
+    for (const question of bank) {
+      assert.match(question.options[0].label, /could show|on file|on record|documented/, `${vector} ${question.id}: ${question.options[0].label}`);
+      assert.equal(question.options[0].key, 'a');
+      assert.equal(question.options.length, LIKELIHOODS.questions[question.id].options.length);
+    }
+  }
+  assert.equal(QUESTIONS.version, '1.1.0');
+});
+
+test('engine 1.2.0: result explains the levels and the minimum rule, and prints its panels open', () => {
+  const { hooks, root } = loadRuntime();
+  hooks.setState(completedState());
+  hooks.renderResult();
+  const text = root.textContent;
+  const artifact = hooks.buildJsonArtifact();
+
+  assert.equal(text.includes('AI Posture is the lowest in-scope vector, not an average.'), true);
+  assert.equal(text.includes('What the five levels mean'), true);
+  assert.equal(text.split('(estimated here)').length - 1, 3, 'one marker per in-scope vector');
+  for (const [name, vector] of Object.entries(artifact.vectors)) {
+    const rows = RUBRIC.vectors[name];
+    for (let level = 1; level <= 5; level++) {
+      assert.equal(text.includes(rows.find(r => r.level === level).assertion), true, `${name} level ${level} meaning comes from the rubric`);
+    }
+    const here = rows.find(r => r.level === vector.level).assertion;
+    assert.equal(text.includes(here + ' (estimated here)'), true);
+    assert.equal(text.includes('\u201C' + here + '\u201D'), true, 'the row states what its level means');
+  }
+  assert.equal(text.includes(RUBRIC.vectors.People.find(r => r.level === 0).assertion), false, 'level zero is not on the ladder');
+
+  const panels = [];
+  (function visit(node) { if (node.tagName === 'details') panels.push(node); node.children.forEach(visit); })(root);
+  const printed = panels.filter(node => /ladder-panel|dist-panel|answers-panel/.test(node.className));
+  assert.equal(printed.length, 3);
+  assert.equal(printed.some(node => 'open' in node.attributes), false, 'closed on screen by default');
+  hooks.openPanelsForPrint();
+  assert.equal(printed.every(node => 'open' in node.attributes), true, 'opened for print');
+
+  const { hooks: na, root: naRoot } = loadRuntime();
+  na.setState(allNaState());
+  na.renderResult();
+  assert.equal(naRoot.textContent.includes('What the five levels mean'), false);
+  assert.equal(naRoot.textContent.includes('not an average'), false);
 });

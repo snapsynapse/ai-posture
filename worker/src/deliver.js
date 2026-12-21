@@ -32,9 +32,9 @@ function isPlainObject(value) {
 
 // Fields added by estimator engine 1.2.0 (2026-12). Optional so artifacts from
 // engines 1.0.0 and 1.1.0 stay valid; validated when present.
-const OPTIONAL_TOP_LEVEL_KEYS = ['calibration_notice'];
+const OPTIONAL_TOP_LEVEL_KEYS = ['calibration_notice', 'answers'];
 const VECTOR_KEYS = ['in_scope', 'level', 'level_name', 'posterior', 'evidence_checklist'];
-const OPTIONAL_VECTOR_KEYS = ['confidence', 'low_confidence', 'answers_conflict', 'capped_from', 'questions_asked', 'next_level'];
+const OPTIONAL_VECTOR_KEYS = ['confidence', 'low_confidence', 'level_basis', 'answers_conflict', 'capped_from', 'questions_asked', 'next_level'];
 
 function hasKeys(value, required, optional) {
   const actual = Object.keys(value);
@@ -55,12 +55,33 @@ function isValidNextLevel(value) {
     isValidEvidenceChecklist(value.evidence_checklist);
 }
 
+function isNonEmptyStringList(value) {
+  return Array.isArray(value) && value.length > 0 &&
+    value.every((entry) => typeof entry === 'string' && entry.length > 0);
+}
+
+function isValidAnswers(value) {
+  return Array.isArray(value) && value.length <= 18 && value.every((entry) =>
+    isPlainObject(entry) &&
+    hasExactKeys(entry, ['id', 'vector', 'question', 'answer_keys', 'answers', 'out_of_scope']) &&
+    typeof entry.id === 'string' && /^[OIRP][1-5]$/.test(entry.id) &&
+    VECTOR_NAMES.includes(entry.vector) &&
+    typeof entry.question === 'string' && entry.question.length > 0 &&
+    isNonEmptyStringList(entry.answer_keys) &&
+    isNonEmptyStringList(entry.answers) &&
+    typeof entry.out_of_scope === 'boolean');
+}
+
 function isValidVectorExtras(value) {
   if (has(value, 'confidence') && value.confidence !== null &&
       !(typeof value.confidence === 'number' && Number.isFinite(value.confidence) &&
         value.confidence >= 0 && value.confidence <= 1)) return false;
   if (has(value, 'low_confidence') && typeof value.low_confidence !== 'boolean') return false;
   if (has(value, 'answers_conflict') && typeof value.answers_conflict !== 'boolean') return false;
+  if (has(value, 'level_basis') && ![null, 'estimate', 'baseline_rule'].includes(value.level_basis)) return false;
+  // A level set by the baseline rule is Perceiving and carries no probability.
+  if (value.level_basis === 'baseline_rule' && (value.level !== 1 || value.confidence != null)) return false;
+  if (value.answers_conflict === true && has(value, 'level_basis') && value.level_basis !== 'baseline_rule') return false;
   if (has(value, 'capped_from') && value.capped_from !== null &&
       !(isPlainObject(value.capped_from) && hasExactKeys(value.capped_from, ['level', 'level_name']) &&
         Number.isInteger(value.capped_from.level) && value.capped_from.level >= 2 && value.capped_from.level <= 5 &&
@@ -190,6 +211,7 @@ function isCoherentEstimate(payload) {
 export function isValidPayload(p) {
   return isPlainObject(p) &&
     hasKeys(p, TOP_LEVEL_KEYS, OPTIONAL_TOP_LEVEL_KEYS) &&
+    (!has(p, 'answers') || isValidAnswers(p.answers)) &&
     (!has(p, 'calibration_notice') || (typeof p.calibration_notice === 'string' && p.calibration_notice.length > 0)) &&
     p.type === 'AI Posture Pre-Assessment Result' &&
     typeof p.version === 'string' &&
