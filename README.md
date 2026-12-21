@@ -4,7 +4,7 @@
 
 The Aggregated Intelligence Posture framework. A way to reason about AI readiness across people, infrastructure, and regulation, where the weakest area bounds the whole.
 
-[![AI Posture: for the record](docs/imgs/legacy-poster.jpg)](https://youtube.com/watch?v=VUzRej5rl0E&list=PLD3ZryqTzRWY&index=19)
+[![AI Posture: for the record](docs/imgs/legacy-poster.jpg)](https://aiposture.org/#record-video)
 
 Watch the project record, number 19 in the [for the record playlist](https://youtube.com/playlist?list=PLD3ZryqTzRWY).
 

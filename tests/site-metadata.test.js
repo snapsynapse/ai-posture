@@ -73,7 +73,8 @@ test('homepage shows a static development-ended date and reads no repository met
 });
 
 test('sitemap lastmod tracks changed public assessment and legal surfaces', () => {
-  assert.equal(sitemapLastmod('https://aiposture.org/assess/'), '2026-12-19');
+  assert.equal(sitemapLastmod('https://aiposture.org/assess/'), '2026-12-21');
+  assert.equal(sitemapLastmod('https://aiposture.org/'), '2026-12-21');
   assert.equal(sitemapLastmod('https://aiposture.org/privacy/'), revisionDate(PRIVACY));
   assert.equal(sitemapLastmod('https://aiposture.org/terms/'), revisionDate(TERMS));
   for (const page of [PRIVACY, TERMS]) {

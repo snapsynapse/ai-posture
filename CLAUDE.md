@@ -84,7 +84,8 @@ runs no Actions: unarchive first. The steward declaration is historical and is n
   independent variation, independent constraint under weakest-link).
 - Analytics: PostHog on the pre-assessment page only, in cookie-less mode — no autocapture, no session
   recording, no cross-session stitching; event payloads carry question IDs and
-  aggregate outcomes, never answer content.
+  aggregate outcomes, never answer content. It does not start from a local copy
+  (localhost, loopback, `*.localhost`, file path), so local runs and recordings are safe.
 
 ## Build / test (from docs — do not execute without explicit instruction)
 

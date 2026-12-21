@@ -71,7 +71,7 @@ To rebuild:
 ## Open items left as they were
 
 - Pre-assessment likelihood tables are expert-elicited and were never recalibrated. The "first 100 completions" trigger in `INTENT.md` was not reached. In v1.1.5 the top answer options were reworded to name showable evidence and a baseline rule was added, with the tables left as elicited; any recalibration starts from that wording.
-- The project record video shows the estimator as it was at v1.1.4. The result screen changed in v1.1.5.
+- The project record video was re-cut on 2026-12-21 to show the v1.1.5 estimator. The homepage plays whatever sits at position 19 of the "for the record" playlist and names no single cut, and the README links the homepage player, so a re-cut is swapped on YouTube with no link to change. Only the stated length and the transcript on the homepage follow a re-cut.
 - No independent steward. The PAICE Foundation transition was planned and never timed.
 - No verification process exists for the `verified` assertion basis; it stays reserved and invalid.
 - The V2 backlog in `ROADMAP.md` was never started.

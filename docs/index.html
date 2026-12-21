@@ -482,33 +482,35 @@
     <!-- Works as a plain link without JavaScript. With it, the click swaps in the player
          and nothing is requested from YouTube before that click.
          The player plays position 19 of the series playlist, so a re-cut is swapped on
-         YouTube and this page never changes. data-video-id is the cut the page shipped
-         with: the fallback when YouTube's player script does not load. -->
+         YouTube and no link or video id on this page changes. The page names no single
+         cut. Only the stated length and the transcript below follow a re-cut. If
+         YouTube's player script does not load, the link to the playlist comes back. -->
     <a class="record-video" id="record-video"
        href="https://youtube.com/playlist?list=PLD3ZryqTzRWY"
        data-playlist-id="PLD3ZryqTzRWY"
        data-playlist-index="19"
-       data-video-id="VUzRej5rl0E"
        data-video-title="AI Posture: for the record"
-       aria-label="Play video: AI Posture: for the record (3 minutes 14 seconds)">
+       aria-label="Play video: AI Posture: for the record (3 minutes 37 seconds)">
       <img src="/imgs/legacy-poster.jpg" width="1920" height="1080" alt="" loading="lazy">
       <span class="play" aria-hidden="true">
         <svg width="30" height="34" viewBox="0 0 30 34" fill="#fff" focusable="false"><path d="M0 0l30 17L0 34z"/></svg>
       </span>
     </a>
-    <p class="record-caption">3:14 &middot; recorded <time datetime="2026-12-19">December 19, 2026</time> &middot; <a href="https://youtube.com/playlist?list=PLD3ZryqTzRWY" target="_blank" rel="noopener">Watch on YouTube</a> (number 19 in the series) &middot; <a href="#transcript">Transcript</a> &middot; Playing loads the video from YouTube. Narration is a synthetic voice.</p>
+    <p class="record-caption">3:37 &middot; <a href="https://youtube.com/playlist?list=PLD3ZryqTzRWY" target="_blank" rel="noopener">Watch on YouTube</a> (number 19 in the series) &middot; <a href="#transcript">Transcript</a> &middot; Playing loads the video from YouTube. Narration is a synthetic voice.</p>
     <details class="transcript" id="transcript">
       <summary>Transcript</summary>
       <p>AI Posture is an open framework for stating how ready an organization is for AI, bounded by its weakest part.</p>
-      <p>The site argued that most maturity scores came from the vendor whose tools they scored. By June, AI Posture framed itself as the neutral alternative. It refuses to let a strong average hide a weak spot.</p>
+      <p>The site argues that most maturity scores came from the vendor whose tools they scored. By June, AI Posture framed itself as the neutral alternative. It refuses to let a strong average hide a weak spot.</p>
       <p>It grew out of the PAICE portfolio. Sam Rogers kept hitting the same snag: people had not yet built a mental model for the AI risks their businesses faced, and wanted a maturity model to point to. So in April of 2026, after extensive research and not finding any suitable models, Sam created AIPosture.org, using elements of the portfolio as its first reference implementations. The aim was to make an understandable difference, not to talk our own book.</p>
       <p>AI Posture treats readiness as the minimum across three separate core problems. People, how well humans work with AI. Infrastructure, how ready systems are for agents. And Regulation, how fully AI obligations are met.</p>
       <p>Each vector uses the same five levels, from Perceiving to Engineering. A vector can be ruled out of scope, but that is a claim too, and a contradicted one invalidates the whole assertion. The vector set is open: a new vector can join when it meets the published admission criteria.</p>
+      <p>The site also offers an estimator, each vector opens by asking whether it has a baseline.</p>
+      <p>Without one, the vector is Perceiving by rule. With one, it shows how likely each level is.</p>
       <p>What sets it apart is simplicity held to rigor. The posture is the minimum of the three levels, never the average. Calibrating on People but Perceiving on Regulation means Perceiving, full stop. An organization can never be stronger than its weakest function.</p>
       <p>The steward practiced it in public. PAICE.work PBC rated its own site Perceiving overall. Infrastructure reached Integrating, but People and Regulation set the level.</p>
       <p>The rules can be checked by machine, too. A reference validator that passes the steward's declaration flags it once its review date has gone by. Given an example that inflates the overall level, it fails, and names the vectors holding it back.</p>
-      <p>The specification and code were openly licensed in one public repository. It reached a stable, usable state, and is no longer actively developed.</p>
-      <p>The framework is free to adopt, fork and build on. But the collaborative pieces around it never caught on, and the mailing list, results database and other external dependencies were removed.</p>
+      <p>The specification and code were openly licensed in one public repository. The Specification reached a stable, usable state by September 2026. And though some UI work continued through December, it is no longer actively developed.</p>
+      <p>The framework is free to adopt, fork and build on. Because the collaborative pieces around it never caught on, the mailing list, results database and other external dependencies were removed.</p>
       <p>Three vectors, five levels, one level overall, bounded by the weakest. AI Posture is simple, and it is rigorous. For the record.</p>
     </details>
   </div>
@@ -689,7 +691,8 @@ Next review: 2026-10-20
 <script>
   // Record video. Plays position N of the series playlist (data-playlist-id, data-playlist-index,
   // counted from 1 as YouTube's playlist page numbers it), so a re-cut is swapped on YouTube
-  // without changing this page. Falls back to data-video-id, the cut this page shipped with.
+  // without changing this page. No video id is kept here: if YouTube's player script does not
+  // load, the plain link to the playlist is put back.
   (function () {
     var link = document.getElementById('record-video');
     if (!link) return;
@@ -699,17 +702,9 @@ Next review: 2026-10-20
       a.addEventListener('click', function () { if (transcript) transcript.open = true; });
     });
     var title = link.dataset.videoTitle;
-    function singleFrame() {
-      var frame = document.createElement('iframe');
-      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.dataset.videoId) + '?autoplay=1&rel=0';
-      frame.title = title;
-      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      return frame;
-    }
     link.addEventListener('click', function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+      if (link.dataset.playerFailed) return;
       event.preventDefault();
       var holder = document.createElement('div');
       holder.className = 'record-video';
@@ -721,9 +716,10 @@ Next review: 2026-10-20
       function fallback() {
         if (done) return;
         done = true;
-        var frame = singleFrame();
-        holder.replaceChildren(frame);
-        frame.focus();
+        // Put the plain link back. A second click then follows it to the playlist.
+        holder.replaceWith(link);
+        link.dataset.playerFailed = 'true';
+        link.focus();
       }
       if (!list || !(at >= 0)) return fallback();
       var target = document.createElement('div');
