@@ -240,3 +240,12 @@ Still not verified: a browser run of the published pre-assessment, the events Po
 - Cloudflare: Sam reported the `aiposture.org` zone deleted from the Cloudflare account. Nothing for this domain remains at Cloudflare.
 - Live check: Sam reported the published pre-assessment operational and the homepage record video behaving correctly through its end. These are the steward's observations, not an agent's browser run; the PostHog event list was not inspected separately.
 - Release: v1.1.4 is tagged on the main merge that carries this addendum. The repository is not yet archived.
+
+## Addendum, 2026-12-21: final estimator pass, v1.1.5
+
+- After v1.1.4 was tagged, the steward directed one more pass on the pre-assessment. It is released as site v1.1.5 with estimator engine 1.2.0. `CHANGELOG.md` lists every change; `INTENT.md` v0.3.2 records the decision.
+- Scope: `docs/assess/`, the estimate-result schema, the retired Worker's reference validator, tests, and copy in `docs/index.html` and `docs/llms.txt`. No specification, likelihood table, prior, rubric, privacy notice, terms or analytics event changed.
+- Data handling is unchanged: nothing new is collected or transmitted. The downloaded JSON now includes the answers given and an optional scope label typed by the user, both generated and kept in the browser; the result screen says so.
+- Checks at preparation: root suite 195 passing, Worker suite 45 passing. Every answer path through the engine was enumerated across all opener combinations with no level above Perceiving reported without an affirmed baseline. The result screen was checked in a browser at desktop and phone widths from a local copy with the analytics script removed, so no test events reached PostHog. The print stylesheet was checked by emulation, not by printing.
+- The project record video shows the v1.1.4 estimator.
+- Publishing is as described in the earlier 2026-12-21 addenda: merge to `main`, then one approval of the `pages-build-deployment` run. The repository is not yet archived.

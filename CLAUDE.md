@@ -20,8 +20,9 @@ Repo: https://github.com/snapsynapse/ai-posture (steward: PAICE.work PBC)
 
 ## Status
 
-The specification is final at v1.1.1. Site release v1.1.4 retains specification
-v1.1.1. Check `SPEC.md` and `CHANGELOG.md` for release history; inspect Git for
+The specification is final at v1.1.1. Site release v1.1.5 retains specification
+v1.1.1 and carries estimator engine 1.2.0 (baseline-first flow, baseline rule,
+visible confidence; see `CHANGELOG.md`). Check `SPEC.md` and `CHANGELOG.md` for release history; inspect Git for
 checkout and remote state. Once archived on GitHub, the repository takes no pushes and
 runs no Actions: unarchive first. The steward declaration is historical and is not reissued.
 
@@ -108,6 +109,9 @@ npm test                         # node --test
 
 - Recalibration of pre-assessment likelihood tables never happened; the "first 100
   completions" trigger was not reached. Do not drive completions to reach it.
+  Engine 1.2.0 (v1.1.5) changed stopping and reporting rules and reworded the top
+  answer options without touching the tables, so the tables now fit the wording less
+  well than when elicited.
 - No retention purge job ever existed for the retired email features. Close that gap
   before any restart promises retention again (see `RESTART.md` Level 2).
 - `worker/` tooling pins `ws` 8.21.0 (GHSA-37g9-w4hg-h9qr). Update Wrangler before

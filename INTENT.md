@@ -1,7 +1,7 @@
 ---
 title: "AI Posture INTENT"
-version: "0.3.1"
-last_updated: 2026-12-19
+version: "0.3.2"
+last_updated: 2026-12-21
 status: working-hypothesis
 description: "Standards-level strategy for the AI Posture framework. Subscribes to portfolio-level working hypotheses. Defines stewardship principles, vector admission criteria, recalibration gates, contribution norms."
 tags: [intent, strategy, ai-posture, standards]
@@ -29,6 +29,7 @@ Decided by Sam on 2026-12-13 and extended on 2026-12-19. Development has ended. 
 - Steward declaration: marked historical. Profile and dates stay as issued; it is not reissued and the review cycle ends.
 - Privacy contact: Sam monitors privacy@paice.work. No closing email was sent; there were no confirmed subscribers.
 - Evidence: measured use from April to December 2026 was about 69 pre-assessment page views and 14 starts, with no real email signup or delivery. Zone traffic of about 57k requests in 30 days was overwhelmingly automated. Record: `audits/2026-12-18-inactive-closeout-inventory.md`.
+- Final estimator pass, 2026-12-21: before archiving, Sam chose to improve the pre-assessment once more (site release v1.1.5, estimator engine 1.2.0). It asks whether a baseline exists first and reports Perceiving without one, shows how sure each estimate is, explains its questions and levels, and states that it is uncalibrated. Likelihood tables and priors were not changed and no recalibration is claimed. This does not reopen development and does not meet or alter the reopen criteria.
 - Restart: not intended now. If demand arises, most likely from Snap Synapse consulting work, RESTART.md says what each level of restart needs. Use under the open licenses needs no restart and no change of steward.
 
 ## Operating posture
@@ -140,6 +141,8 @@ Last strategic review recorded: 2026-12-19 (closeout decision above). The portfo
 - `.claude/launch.json` and `.claude/skills/canonical-spec-page/PROJECT_CONTEXT.md` stay tracked, so the portfolio `.gitignore` baseline entry for `.claude/` is withheld. A test (`tests/repo-consistency.test.js`) reads the skill context file, and relocating either file would change references for no benefit in an archived repository. Recorded 2026-12-19.
 
 ## Changelog
+
+- 2026-12-21 v0.3.2 - Recorded the final estimator pass released as site v1.1.5: an owner-directed improvement to the experimental pre-assessment made after the closeout decision and before archiving. Development remains ended. No normative or specification change.
 
 - 2026-12-19 v0.3.1 - The domain left Cloudflare: DNS moved to Namecheap BasicDNS and GitHub Pages serves the site directly. Removed the Cloudflare edge-block exception recorded on 2026-10-09; nothing blocks crawlers at an edge now, so `docs/robots.txt` is the effective policy. Operating posture updated.
 

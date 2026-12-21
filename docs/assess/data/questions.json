@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "openers": [
     {
       "id": "O1",
@@ -74,8 +74,9 @@
       {
         "id": "I1",
         "text": "Has your organization completed a scan of its digital surfaces for AI agent readiness?",
+        "help": "An agent-readiness scan checks how well AI agents and crawlers can find, read and use your public website, apps and APIs. A dated report from a tool or from a manual review both count.",
         "options": [
-          { "key": "a", "label": "Yes, report exists." },
+          { "key": "a", "label": "Yes, a dated report exists that we could show an outsider today." },
           { "key": "b", "label": "In progress." },
           { "key": "c", "label": "No." },
           { "key": "d", "label": "Not sure what this means." }
@@ -84,8 +85,9 @@
       {
         "id": "I2",
         "text": "Based on scan findings, has your organization deployed machine-readable declarations (llms.txt, structured data, agent-legible identifiers) on any critical surface, and confirmed the change with a follow-up scan?",
+        "help": "Machine-readable declarations are files or markup that tell automated readers what a site is and how to use it, such as an llms.txt file, structured data or a published API description. \"Confirmed\" means a later scan showed the change took effect.",
         "options": [
-          { "key": "a", "label": "Deployed and confirmed." },
+          { "key": "a", "label": "Deployed and confirmed, with both scans on file." },
           { "key": "b", "label": "Deployed, not confirmed by follow-up." },
           { "key": "c", "label": "Planned but not yet deployed." },
           { "key": "d", "label": "No." },
@@ -95,8 +97,9 @@
       {
         "id": "I3",
         "text": "Do agent-readiness scans run on a declared cadence, with drift between scans tracked?",
+        "help": "A declared cadence is a written schedule, such as monthly or quarterly. Drift tracking means comparing each scan with the one before to see what changed.",
         "options": [
-          { "key": "a", "label": "Both cadence and drift tracking." },
+          { "key": "a", "label": "Both: a written cadence and a drift record we could show." },
           { "key": "b", "label": "Recurring scans, no drift tracking." },
           { "key": "c", "label": "One-time or ad-hoc scans only." },
           { "key": "d", "label": "No recurring scans." },
@@ -106,8 +109,9 @@
       {
         "id": "I4",
         "text": "Does the organization maintain a declared framework-review cadence for agent-readiness practices, with a review artifact from the most recent cycle?",
+        "help": "A framework review is a scheduled look at whether your overall approach to agent readiness still fits, as distinct from the day-to-day checks. The artifact is the dated record of the last review, such as notes, minutes or a decision log.",
         "options": [
-          { "key": "a", "label": "Declared cadence and recent artifact." },
+          { "key": "a", "label": "A declared cadence and a dated review record we could show." },
           { "key": "b", "label": "Informal review, no declared cadence." },
           { "key": "c", "label": "No review process." },
           { "key": "d", "label": "Don't know." }
@@ -116,8 +120,9 @@
       {
         "id": "I5",
         "text": "Are new deployments or releases automatically scored for agent readiness at release time?",
+        "help": "This asks whether the check is part of shipping, for example a step in a build or release pipeline, so every release gets a score without anyone having to remember to run it.",
         "options": [
-          { "key": "a", "label": "At every release." },
+          { "key": "a", "label": "At every release, with the scores on record." },
           { "key": "b", "label": "Manual check at release." },
           { "key": "c", "label": "No release-time check." },
           { "key": "d", "label": "Don't know." }
@@ -128,8 +133,9 @@
       {
         "id": "R1",
         "text": "Has your organization built an obligation register that maps AI-specific regulatory requirements to the jurisdictions where you operate, sell, or employ?",
+        "help": "An obligation register is a list of the AI-specific legal requirements that apply to you, each tied to where it comes from, such as the EU AI Act or a US state law. A maintained spreadsheet counts.",
         "options": [
-          { "key": "a", "label": "Yes, register exists." },
+          { "key": "a", "label": "Yes, a register exists that we could show an outsider today." },
           { "key": "b", "label": "In progress." },
           { "key": "c", "label": "No." },
           { "key": "d", "label": "Not sure what this means." }
@@ -138,8 +144,9 @@
       {
         "id": "R2",
         "text": "Have the obligations in your register been translated into controls, with traceability from statute to control, for at least one jurisdiction?",
+        "help": "A control is something you actually do to meet a requirement: a process, a check or a technical safeguard. Traceability means you can point from a specific legal provision to the control that meets it.",
         "options": [
-          { "key": "a", "label": "Yes, with documented traceability." },
+          { "key": "a", "label": "Yes, with documented traceability we could show." },
           { "key": "b", "label": "Controls exist, traceability informal." },
           { "key": "c", "label": "Register exists, controls in progress." },
           { "key": "d", "label": "No." },
@@ -149,8 +156,9 @@
       {
         "id": "R3",
         "text": "Do controls cover all in-scope jurisdictions, with active monitoring of regulatory change and documented interpretations of ambiguous requirements?",
+        "help": "Monitoring regulatory change means someone, or some service, watches for new or amended rules. Documented interpretations are written positions on what an unclear requirement means for you.",
         "options": [
-          { "key": "a", "label": "All three." },
+          { "key": "a", "label": "All three, each documented." },
           { "key": "b", "label": "Some but not all." },
           { "key": "c", "label": "Primary jurisdiction only." },
           { "key": "d", "label": "No." },
@@ -160,8 +168,9 @@
       {
         "id": "R4",
         "text": "Does the organization maintain a declared framework-review cadence for its regulatory compliance practices, with a review artifact from the most recent cycle?",
+        "help": "A framework review is a scheduled look at whether your overall approach to AI regulatory compliance still fits, as distinct from the day-to-day checks. The artifact is the dated record of the last review, such as notes, minutes or a decision log.",
         "options": [
-          { "key": "a", "label": "Declared cadence and recent artifact." },
+          { "key": "a", "label": "A declared cadence and a dated review record we could show." },
           { "key": "b", "label": "Informal review, no declared cadence." },
           { "key": "c", "label": "No review process." },
           { "key": "d", "label": "Don't know." }
@@ -170,8 +179,9 @@
       {
         "id": "R5",
         "text": "Is regulatory coverage refreshed continuously as a measured ratio, with a defined workflow to ingest a new jurisdiction in days rather than months?",
+        "help": "A measured ratio means you can state what share of your applicable obligations is covered right now. Rapid intake means a repeatable process for adding a new jurisdiction when you enter one.",
         "options": [
-          { "key": "a", "label": "Both continuous refresh and rapid intake." },
+          { "key": "a", "label": "Both, with the ratio and the intake workflow documented." },
           { "key": "b", "label": "Continuous refresh, slower intake." },
           { "key": "c", "label": "Ad-hoc refresh only." },
           { "key": "d", "label": "No." },
@@ -183,8 +193,9 @@
       {
         "id": "P1",
         "text": "Has your organization completed a baseline assessment of how people actually use AI in their work, a measurement of behavior rather than a survey of attitudes?",
+        "help": "A behavioral baseline measures what people actually do with AI at work, such as which tasks they use it for and how they check its output. An opinion survey or a count of licenses is not a behavioral baseline.",
         "options": [
-          { "key": "a", "label": "Yes, report exists." },
+          { "key": "a", "label": "Yes, a dated report exists that we could show an outsider today." },
           { "key": "b", "label": "In progress." },
           { "key": "c", "label": "No." },
           { "key": "d", "label": "Not sure what this means." }
@@ -193,8 +204,9 @@
       {
         "id": "P2",
         "text": "In the last year, has any policy, training, or practice change traced back to findings from a behavioral AI assessment?",
+        "help": "This asks whether the assessment changed anything: a policy rewritten, training added or a practice adjusted because of what the findings showed.",
         "options": [
-          { "key": "a", "label": "Yes, with documented traceability." },
+          { "key": "a", "label": "Yes, with documented traceability we could show." },
           { "key": "b", "label": "Yes, informal traceability." },
           { "key": "c", "label": "No." },
           { "key": "d", "label": "Don't know." }
@@ -203,8 +215,9 @@
       {
         "id": "P3",
         "text": "Does your organization measure AI-collaboration behavior at a cohort level (across teams or functions), with privacy-preserving aggregation, on a recurring cadence?",
+        "help": "Cohort level means results grouped by team or function, not by individual. Privacy-preserving aggregation means no one person's behavior can be read out of the results.",
         "options": [
-          { "key": "a", "label": "All three." },
+          { "key": "a", "label": "All three, with results on file." },
           { "key": "b", "label": "Some but not all." },
           { "key": "c", "label": "One-time baseline only." },
           { "key": "d", "label": "No." },
@@ -214,8 +227,9 @@
       {
         "id": "P5",
         "text": "Does the organization maintain a declared framework-review cadence for its AI-collaboration practices, with a review artifact from the most recent cycle?",
+        "help": "A framework review is a scheduled look at whether your overall approach to how people work with AI still fits, as distinct from the day-to-day checks. The artifact is the dated record of the last review, such as notes, minutes or a decision log.",
         "options": [
-          { "key": "a", "label": "Declared cadence and recent artifact." },
+          { "key": "a", "label": "A declared cadence and a dated review record we could show." },
           { "key": "b", "label": "Informal review, no declared cadence." },
           { "key": "c", "label": "No review process." },
           { "key": "d", "label": "Don't know." }
@@ -224,8 +238,9 @@
       {
         "id": "P4",
         "text": "Is behavioral AI assessment continuous (not episodic) and paired with a verifiable attestation mechanism?",
+        "help": "Continuous means measurement runs as an ongoing process, not as an occasional project. An attestation mechanism lets someone outside the organization check a result without taking your word for it.",
         "options": [
-          { "key": "a", "label": "Both." },
+          { "key": "a", "label": "Both, running today and documented." },
           { "key": "b", "label": "Continuous but no attestation." },
           { "key": "c", "label": "Attestation but not continuous." },
           { "key": "d", "label": "Neither." },

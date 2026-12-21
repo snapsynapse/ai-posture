@@ -22,8 +22,9 @@ Project status: Inactive (repostatus.org) since 2026-12-13. The framework has re
 ## Pre-assessment (experimental)
 
 - Runtime: https://aiposture.org/assess/
-- Shape: Bayesian adaptive. Three openers set scope and prior. Up to five adaptive questions per in-scope vector, stopping early when a level's posterior crosses 0.70.
-- Output: Estimated AI Posture aggregate, per-vector posterior (point estimate with full distribution on hover), constraining vector, evidence checklist per vector.
+- Shape: Bayesian adaptive. Three openers set scope and prior. One to five questions per in-scope vector. Each vector opens with its baseline question (I1, R1 or P1). If the answer is not yes the vector reports Perceiving by rule and closes. Otherwise at least two further adaptive questions follow, stopping when a level's posterior crosses 0.70. Each question carries a plain-language explanation of its terms, and its top answer option names evidence that could be shown.
+- Output: Estimated AI Posture aggregate, per-vector level with its probability, question count and a low-confidence label where no level reached 0.70, the full distribution, constraining vector, evidence checklist per vector, the evidence the next level requires for the constraining vector, the date, an optional scope label, and the answers given.
+- Limits: Likelihood tables are expert-elicited and were never calibrated against verified outcomes. Replayed against its own tables the estimator names the exact level for Integrating or Calibrating about seven times in ten and lands within one level about nine times in ten or better. Read a result as accurate to within one level.
 - Privacy: Client-side. Answers stay in sessionStorage and results are generated in the browser; nothing is submitted or stored server-side. No analytics cookies. The pre-assessment page sends a fixed allowlist of PostHog events (memory-only persistence, no autocapture, no session recording) carrying question identifiers and level outcomes, never answers. No name or email is collected. Session-scoped identifiers and request metadata such as IP address are still processed by the analytics and hosting providers.
 - Labeling: Output is labeled "estimated AI Posture," never "verified" or "assessed."
 

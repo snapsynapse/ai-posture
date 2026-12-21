@@ -5,7 +5,7 @@ Written 2026-12-19 for whoever picks this project up later, human or agent. It s
 ## State at closeout
 
 - Project status: Inactive (repostatus.org) since 2026-12-13: stable and usable, no longer actively developed. Steward: PAICE.work PBC. The repository is public. GitHub archive state is separate from status; once archived, the repository is read-only.
-- Specification final at v1.1.1. Site release v1.1.4.
+- Specification final at v1.1.1. Site release v1.1.5, which carries estimator engine 1.2.0: a last pass on the pre-assessment made on 2026-12-21, after closeout, without restarting the project.
 - https://aiposture.org/ stays online: specification, schemas, criteria, papers, declaration viewer and the browser pre-assessment. It is a static site on GitHub Pages. DNS is at Namecheap, the registrar; the domain left Cloudflare on 2026-12-19 and nothing sits in front of GitHub.
 - The only outside service the site calls is PostHog, from the pre-assessment page only.
 - There is no API, database or email service.
@@ -21,7 +21,7 @@ The framework was built to test whether organizations would adopt a shared, weak
 Most uses need no restart.
 
 - The specification, question bank, likelihood tables and rubric are CC BY 4.0. The code is MIT. Anyone, including Snap Synapse, can use, cite, teach from and adapt them with attribution. Stewardship does not need to move.
-- The pre-assessment works as client intake as it stands: the person completes it in a browser and downloads, copies or prints the result. Nothing is submitted.
+- The pre-assessment works as client intake as it stands: the person completes it in a browser and downloads, copies or prints the result. Nothing is submitted. Since v1.1.5 the result carries a date, an optional scope label, the answers given and the evidence the next level requires, so the downloaded JSON or printed page can be read without the session.
 - The declaration format and viewer at https://aiposture.org/check/ work for any public declaration.
 
 Try this level first. If a few real conversations use the model and want more, that is the evidence the reopen criteria ask for.
@@ -70,7 +70,8 @@ To rebuild:
 
 ## Open items left as they were
 
-- Pre-assessment likelihood tables are expert-elicited and were never recalibrated. The "first 100 completions" trigger in `INTENT.md` was not reached.
+- Pre-assessment likelihood tables are expert-elicited and were never recalibrated. The "first 100 completions" trigger in `INTENT.md` was not reached. In v1.1.5 the top answer options were reworded to name showable evidence and a baseline rule was added, with the tables left as elicited; any recalibration starts from that wording.
+- The project record video shows the estimator as it was at v1.1.4. The result screen changed in v1.1.5.
 - No independent steward. The PAICE Foundation transition was planned and never timed.
 - No verification process exists for the `verified` assertion basis; it stays reserved and invalid.
 - The V2 backlog in `ROADMAP.md` was never started.
@@ -79,6 +80,6 @@ To rebuild:
 ## Where the record is
 
 - `INTENT.md`: strategy, the closeout decision, reopen criteria.
-- `CHANGELOG.md`: release history, including v1.1.4.
+- `CHANGELOG.md`: release history, including v1.1.4 (closeout) and v1.1.5 (final estimator pass).
 - `audits/`: the October 2026 security review, the rollout plan that was not executed, the November source and runtime reconciliation, and the December closeout inventory.
 - `ROADMAP.md`: what shipped and what was deferred.

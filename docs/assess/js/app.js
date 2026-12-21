@@ -1,5 +1,5 @@
 // AIP Pre-Assessment — UI runtime
-// Version: 1.1.0
+// Version: 1.2.0
 // Single-file vanilla JS. Depends on window.AIPostureBayes (bayes.js).
 
 (function () {
@@ -19,6 +19,10 @@
     Regulation: 'https://aiposture.org/criteria/v1/regulation/',
     Generic: 'https://aiposture.org/criteria/v1/'
   };
+  // Shown on the result screen, in the copyable summary and in the JSON
+  // artifact. The figure comes from replaying the engine against its own
+  // likelihood tables; see CHANGELOG.md, engine 1.2.0.
+  var CALIBRATION_NOTICE = 'Likelihood tables are expert-elicited and were never calibrated against verified outcomes. Even if they were exactly right, this estimator would name the exact level for Integrating or Calibrating only about seven times in ten. Read each level as accurate to within one level.';
 
   function track(event, props) {
     try {
@@ -79,7 +83,7 @@
   function normalizeState(nextState) {
     var normalized = nextState || {};
     if (!normalized.version) normalized.version = '1.0.0';
-    if (!normalized.scopeLabel) normalized.scopeLabel = '';
+    normalized.scopeLabel = typeof normalized.scopeLabel === 'string' ? cleanScope(normalized.scopeLabel) : '';
     normalized.steps = sanitizeSteps(normalized.steps);
     if (!normalized.stage) normalized.stage = 'start';
     if (!normalized.analytics) normalized.analytics = {};
@@ -180,13 +184,57 @@
 
   function resultSnapshot() {
     var r = computePosteriors();
+    var banks = bankAnswersByVector();
+    // modes holds the level each vector reports: the posterior mode, or the
+    // cap when its answers conflict (see B.reportedLevel).
     var modes = {};
-    VECTOR_ORDER.forEach(function (v) { modes[v] = B.modeLevel(r.posteriors[v]); });
+    var reported = {};
+    VECTOR_ORDER.forEach(function (v) {
+      reported[v] = r.inScope[v]
+        ? B.reportedLevel(v, r.posteriors[v], banks[v])
+        : { level: B.modeLevel(r.posteriors[v]), computedLevel: 0, capped: false };
+      modes[v] = reported[v].level;
+    });
     var aggregate = B.aggregateAIPosture(modes, r.inScope);
     var aggregateName = aggregate == null ? 'No In-Scope Vectors' : LEVEL_NAMES[aggregate];
     var constraining = [];
     VECTOR_ORDER.forEach(function (v) {
       if (r.inScope[v] && modes[v] === aggregate) constraining.push(v);
+    });
+    var detail = {};
+    var lowConfidence = [];
+    var conflicts = [];
+    var baselineDenied = [];
+    VECTOR_ORDER.forEach(function (v) {
+      if (!r.inScope[v]) {
+        detail[v] = { confidence: null, lowConfidence: false, conflict: false, baselineDenied: false, computedLevel: null, computedProbability: null, questionsAsked: 0, runnerUp: null };
+        return;
+      }
+      var p = r.posteriors[v];
+      var conflict = reported[v].capped;
+      var computedLevel = reported[v].computedLevel;
+      // Without a confirmed baseline the level is set by rule, not estimated,
+      // so it carries no probability and is not "low confidence".
+      var denied = B.baselineDenied(v, banks[v]);
+      if (denied) baselineDenied.push(v);
+      var confidence = denied ? null : p[computedLevel];
+      var runnerUp = null;
+      for (var i = 1; i < p.length; i++) {
+        if (i === computedLevel || p[i] <= 0) continue;
+        if (runnerUp == null || p[i] > p[runnerUp]) runnerUp = i;
+      }
+      if (conflict) conflicts.push(v);
+      detail[v] = {
+        confidence: confidence,
+        conflict: conflict,
+        baselineDenied: denied,
+        computedLevel: computedLevel,
+        computedProbability: p[computedLevel],
+        lowConfidence: !denied && confidence < B.STOP_THRESHOLD,
+        questionsAsked: banks[v].length,
+        runnerUp: runnerUp
+      };
+      if (detail[v].lowConfidence) lowConfidence.push(v);
     });
     return {
       aggregate: aggregate,
@@ -194,8 +242,31 @@
       modes: modes,
       inScope: r.inScope,
       posteriors: r.posteriors,
-      constraining: constraining
+      constraining: constraining,
+      detail: detail,
+      lowConfidence: lowConfidence,
+      conflicts: conflicts,
+      baselineDenied: baselineDenied
     };
+  }
+
+  function rubricRow(vector, level) {
+    var rows = DATA.rubric && DATA.rubric.vectors && DATA.rubric.vectors[vector];
+    if (!Array.isArray(rows)) return null;
+    return rows.find(function (row) { return row.level === level; }) || null;
+  }
+
+  // Rubric row one level above a vector's estimate, or null at the top.
+  function nextLevelEntry(vector, level) {
+    if (level == null || level >= 5) return null;
+    return rubricRow(vector, level + 1);
+  }
+
+  function pctStr(x) { return Math.round(x * 100) + '%'; }
+
+  function bankStep(vector) {
+    var bankIds = DATA.questions.banks[vector].map(function (q) { return q.id; });
+    return B.nextStep(vector, currentPosteriorFor(vector), bankAnswersByVector()[vector], bankIds, DATA.likelihoods);
   }
 
   // Decide the current stage given step history.
@@ -230,17 +301,12 @@
     for (var v = 0; v < VECTOR_ORDER.length; v++) {
       var vec = VECTOR_ORDER[v];
       if (!scope[vec]) continue; // L0 skipped
-      // Is this vector complete?
-      var banks = bankAnswersByVector();
-      var answered = banks[vec];
-      // Compute posterior progressively; stop when threshold or bank exhausted.
-      var post = currentPosteriorFor(vec);
-      var remaining = remainingBankIds(vec);
-      var stop = B.shouldStop(post, remaining);
-      // We also cap at 5 per vector per PRD.
-      var done = stop || answered.length >= 5;
-      if (!done) {
-        return { kind: 'bank', vector: vec };
+      // The engine decides: minimum questions, confidence threshold, the
+      // baseline check before any level above Perceiving, or bank exhausted
+      // (5 per vector).
+      var step = bankStep(vec);
+      if (!step.done) {
+        return { kind: 'bank', vector: vec, qid: step.qid, reason: step.reason };
       }
     }
 
@@ -276,13 +342,6 @@
     if (!built.inScope[vector]) return [1, 0, 0, 0, 0, 0];
     var banks = bankAnswersByVector();
     return B.replayVector(built.priors[vector], banks[vector], DATA.likelihoods);
-  }
-
-  function remainingBankIds(vector) {
-    var bank = DATA.questions.banks[vector];
-    var asked = {};
-    bankAnswersByVector()[vector].forEach(function (a) { asked[a.qid] = true; });
-    return bank.filter(function (q) { return !asked[q.id]; }).map(function (q) { return q.id; });
   }
 
   // ---------------------------------------------------------------------------
@@ -325,10 +384,10 @@
       renderResult();
       if (!state.analytics.completedTracked) {
         state.analytics.completedTracked = true;
-        var r = computePosteriors();
-        var modes = {};
-        VECTOR_ORDER.forEach(function (v) { modes[v] = B.modeLevel(r.posteriors[v]); });
-        var agg = B.aggregateAIPosture(modes, r.inScope);
+        var done = resultSnapshot();
+        var r = { inScope: done.inScope };
+        var modes = done.modes;
+        var agg = done.aggregate;
         track('assessment_completed', {
           version: B.VERSION,
           aip: agg == null ? null : LEVEL_NAMES[agg],
@@ -345,9 +404,7 @@
 
   function isVectorComplete(vector, inScope) {
     if (!inScope[vector]) return true;
-    var answers = bankAnswersByVector()[vector];
-    if (answers.length >= 5) return true;
-    return B.shouldStop(currentPosteriorFor(vector), remainingBankIds(vector));
+    return bankStep(vector).done;
   }
 
   function progressCounts(stage) {
@@ -500,12 +557,12 @@
   function renderBankQuestion(vector) {
     var banks = bankAnswersByVector()[vector];
     var qIdx = banks.length + 1;
-    // Pick next question via EIG.
-    var post = currentPosteriorFor(vector);
-    var remainingIds = remainingBankIds(vector);
-    var qid = B.selectNextQuestion(post, remainingIds, DATA.likelihoods);
-    var def = DATA.questions.banks[vector].find(function (q) { return q.id === qid; });
-    if (!def) { render(); return; }
+    // The engine picks: highest expected information gain, or the baseline
+    // check when the answers so far point at Calibrating or Engineering.
+    var step = bankStep(vector);
+    if (step.done) { render(); return; }
+    var def = DATA.questions.banks[vector].find(function (q) { return q.id === step.qid; });
+    if (!def) return;
 
     var optionNodes = def.options.map(function (opt, idx) {
       var id = 'opt-' + def.id + '-' + opt.key;
@@ -524,8 +581,9 @@
 
     var form = el('form', { class: 'q-form', onsubmit: function (ev) { ev.preventDefault(); submitBank(vector, def); } }, [
       el('div', { class: 'q-header' }, [
-        el('div', { class: 'q-tag' }, [vector + ' — question ' + qIdx + ' of up to 5']),
-        el('h2', { class: 'q-text' }, [def.text])
+        el('div', { class: 'q-tag' }, [vector + ' — question ' + qIdx + ' of up to 5' + (step.reason === 'gate' && qIdx > 1 ? ' — baseline check' : '')]),
+        el('h2', { class: 'q-text' }, [def.text]),
+        def.help ? el('p', { class: 'q-help' }, [el('strong', null, ['What this means: ']), def.help]) : null
       ]),
       el('fieldset', { class: 'options-wrap' }, optionNodes),
       renderActions({ showBack: true, nextLabel: 'Next' })
@@ -620,15 +678,28 @@
     var r = { inScope: snapshot.inScope, posteriors: snapshot.posteriors };
     var constraining = snapshot.constraining;
 
+    var unsettled = snapshot.lowConfidence;
+    var metaNode = el('p', { class: 'result-meta' }, [resultMetaText()]);
+
     var wrap = el('div', { class: 'result' });
 
     wrap.appendChild(el('div', { class: 'result-header' }, [
       el('div', { class: 'result-tag' }, ['Estimated']),
       el('h2', null, ['AI Posture: ' + aggregateName]),
+      metaNode,
       el('p', { class: 'result-note' }, [
         aggregate == null
           ? 'Each vector was confirmed out of scope during the opener checks, so no aggregate posture is calculated.'
           : 'This is an estimate, not a verified assertion. The evidence checklist below shows what would make it verified per vector.'
+      ]),
+      aggregate == null ? null : el('p', { class: 'result-note calibration' }, [CALIBRATION_NOTICE]),
+      unsettled.length === 0 ? null : el('p', { class: 'result-note low-confidence' }, [
+        el('strong', null, ['Low confidence: ']),
+        unsettled.join(', ') + '. Every question was asked and no level reached ' + pctStr(B.STOP_THRESHOLD) + '. The level shown is the most likely one, not a settled one.'
+      ]),
+      snapshot.baselineDenied.length === 0 ? null : el('p', { class: 'result-note low-confidence' }, [
+        el('strong', null, ['Baseline not confirmed: ']),
+        snapshot.baselineDenied.join(', ') + '. Every level above ' + LEVEL_NAMES[B.CONFLICT_CAP_LEVEL] + ' builds on a completed baseline, so without one the level is ' + LEVEL_NAMES[B.CONFLICT_CAP_LEVEL] + ', whatever else was answered.'
       ])
     ]));
 
@@ -637,16 +708,73 @@
       var p = r.posteriors[v];
       var modeLvl = modes[v];
       var pct = (modeLvl / 5) * 100;
-      var bandStr = p.map(function (x, i) { return 'L' + i + ' ' + (x * 100).toFixed(1) + '%'; }).join(' · ');
       var naBadge = r.inScope[v] ? null : el('span', { class: 'na-badge' }, ['N/A']);
-      return el('div', { class: 'vrow', title: bandStr }, [
-        el('span', { class: 'vlabel' }, [v]),
-        el('span', { class: 'vbar' }, [el('span', { style: 'width:' + pct + '%' }, [])]),
-        el('span', { class: 'vlevel' }, [r.inScope[v] ? LEVEL_NAMES[modeLvl] : 'N/A']),
-        naBadge
+      var d = snapshot.detail[v];
+      var meta = null;
+      var meaning = null;
+      if (r.inScope[v]) {
+        var qCount = d.questionsAsked + (d.questionsAsked === 1 ? ' question' : ' questions');
+        var metaText = d.baselineDenied
+          ? 'Set by the baseline answer after ' + qCount +
+            (d.conflict ? '. The other answers pointed at ' + LEVEL_NAMES[d.computedLevel] + ' (' + pctStr(d.computedProbability) + ')' : '')
+          : pctStr(d.confidence) + ' likely after ' + qCount;
+        if (!d.baselineDenied && d.runnerUp != null) {
+          metaText += '. Next most likely: ' + LEVEL_NAMES[d.runnerUp] + ' ' + pctStr(p[d.runnerUp]);
+        }
+        var levelEntry = rubricRow(v, modeLvl);
+        meaning = levelEntry ? el('p', { class: 'vmeaning' }, ['\u201C' + levelEntry.assertion + '\u201D']) : null;
+        meta = el('p', { class: 'vmeta' }, [
+          d.baselineDenied ? el('span', { class: 'low-badge' }, ['Baseline not confirmed']) : null,
+          d.lowConfidence ? el('span', { class: 'low-badge' }, ['Low confidence']) : null,
+          (d.baselineDenied || d.lowConfidence ? ' ' : '') + metaText + '.'
+        ]);
+      }
+      return el('div', { class: 'vitem' }, [
+        el('div', { class: 'vrow' }, [
+          el('span', { class: 'vlabel' }, [v]),
+          el('span', { class: 'vbar', 'aria-hidden': 'true' }, [el('span', { style: 'width:' + pct + '%' }, [])]),
+          el('span', { class: 'vlevel' }, [r.inScope[v] ? LEVEL_NAMES[modeLvl] : 'N/A']),
+          naBadge
+        ]),
+        meaning,
+        meta
       ]);
     });
     wrap.appendChild(el('div', { class: 'vrows' }, rows));
+
+    // Full distributions, reachable by keyboard and touch.
+    var distItems = VECTOR_ORDER.filter(function (v) { return r.inScope[v]; }).map(function (v) {
+      var parts = [];
+      for (var lvl = 1; lvl <= 5; lvl++) parts.push(LEVEL_NAMES[lvl] + ' ' + (r.posteriors[v][lvl] * 100).toFixed(1) + '%');
+      var capNote = snapshot.detail[v].conflict
+        ? '. Computed from the answers; the reported level is capped at ' + LEVEL_NAMES[B.CONFLICT_CAP_LEVEL]
+        : '';
+      return el('li', null, [el('strong', null, [v + ': ']), parts.join(', ') + capNote]);
+    });
+    printPanels = [];
+    if (distItems.length) {
+      var ladders = VECTOR_ORDER.filter(function (v) { return r.inScope[v]; }).map(function (v) {
+        var steps = [1, 2, 3, 4, 5].map(function (lvl) {
+          var entry = rubricRow(v, lvl);
+          var here = lvl === modes[v];
+          return el('li', here ? { class: 'here', 'aria-current': 'true' } : null, [
+            el('strong', null, [LEVEL_NAMES[lvl] + ': ']),
+            (entry ? entry.assertion : '') + (here ? ' (estimated here)' : '')
+          ]);
+        });
+        return el('div', { class: 'ladder' }, [el('h4', null, [v]), el('ol', null, steps)]);
+      });
+      var ladderPanel = el('details', { class: 'ladder-panel' }, [
+        el('summary', null, ['What the five levels mean'])
+      ].concat(ladders));
+      var distPanel = el('details', { class: 'dist-panel' }, [
+        el('summary', null, ['Probability of each level']),
+        el('ul', null, distItems)
+      ]);
+      wrap.appendChild(ladderPanel);
+      wrap.appendChild(distPanel);
+      printPanels.push(ladderPanel, distPanel);
+    }
 
     // Constraining + next action
     if (aggregate != null) {
@@ -658,6 +786,7 @@
         el('strong', null, ['Constraining vector: ']),
         constraining.join(', ') + '. ' + nextAction
       ]));
+      wrap.appendChild(el('p', { class: 'sub minimum-rule' }, ['AI Posture is the lowest in-scope vector, not an average. A claim about the whole organization is only as defensible as its weakest domain, so strength in one vector does not offset a gap in another.']));
     }
 
     // Evidence checklist
@@ -684,6 +813,23 @@
       ]));
     });
 
+    // What the next level asks for, for the vector(s) holding the aggregate down.
+    if (aggregate != null && aggregate < 5) {
+      wrap.appendChild(el('h3', null, ['What the next level asks for']));
+      wrap.appendChild(el('p', { class: 'sub' }, ['The aggregate moves only when the constraining vector does. These are the artifacts the next level requires there.']));
+      constraining.forEach(function (v) {
+        var next = nextLevelEntry(v, modes[v]);
+        if (!next) return;
+        var nextItems = (next.evidence || []).map(function (t) { return el('li', null, [t]); });
+        wrap.appendChild(el('div', { class: 'evidence-block next-level' }, [
+          el('h4', null, [v + ' - to reach ' + next.name]),
+          el('p', { class: 'assertion' }, ['\u201C' + next.assertion + '\u201D']),
+          el('ul', null, nextItems),
+          el('p', { class: 'test' }, [el('strong', null, ['Test: ']), next.test])
+        ]));
+      });
+    }
+
     // Neutral criteria and evidence paths
     wrap.appendChild(el('h3', null, ['Criteria and evidence requirements']));
     wrap.appendChild(el('ul', { class: 'handoff' }, [
@@ -693,16 +839,50 @@
       criteriaItem('Generic', 'All published criteria', CRITERIA_URLS.Generic)
     ]));
 
+    // Answers as given, so a reader can see what the estimate rests on.
+    var given = answersList();
+    if (given.length) {
+      var answersPanel = el('details', { class: 'answers-panel' }, [
+        el('summary', null, ['Your answers (' + given.length + ')']),
+        el('ol', null, given.map(function (a) {
+          return el('li', null, [
+            el('span', { class: 'answer-q' }, [a.question]),
+            el('span', { class: 'answer-a' }, [a.answers.join('; ') + (a.out_of_scope ? ' (confirmed out of scope)' : '')])
+          ]);
+        }))
+      ]);
+      wrap.appendChild(answersPanel);
+      printPanels.push(answersPanel);
+    }
+
     // Plain-text report block (copyable)
     wrap.appendChild(el('h3', null, ['Shareable summary']));
-    var textReport = buildTextReport(aggregateName, modes, r.inScope, constraining);
-    wrap.appendChild(el('pre', { class: 'report' }, [textReport]));
+    var reportNode = el('pre', { class: 'report' }, [buildTextReport(snapshot)]);
+    var scopeInput = el('input', {
+      type: 'text',
+      id: 'scope-label',
+      class: 'scope-input',
+      maxlength: String(SCOPE_MAX),
+      autocomplete: 'off',
+      value: state.scopeLabel || '',
+      oninput: function (ev) {
+        state.scopeLabel = cleanScope(ev && ev.target ? ev.target.value : '');
+        saveDraft();
+        metaNode.textContent = resultMetaText();
+        reportNode.textContent = buildTextReport(resultSnapshot());
+      }
+    });
+    wrap.appendChild(el('div', { class: 'artifact-scope' }, [
+      el('label', { for: 'scope-label' }, ['What does this estimate cover? Optional, for example a business unit or product. It stays in this browser and is added to the summary and JSON.']),
+      scopeInput
+    ]));
+    wrap.appendChild(reportNode);
     wrap.appendChild(el('div', { class: 'artifact-actions' }, [
       el('button', { type: 'button', class: 'btn btn-secondary', onclick: copyTextReport }, ['Copy summary']),
       el('button', { type: 'button', class: 'btn btn-secondary', onclick: downloadJsonArtifact }, ['Download JSON']),
       el('button', { type: 'button', class: 'btn btn-secondary', onclick: printResult }, ['Print or save PDF'])
     ]));
-    wrap.appendChild(el('p', { class: 'artifact-note' }, ['Artifacts are generated in this browser session and are not sent anywhere. Email delivery was retired in December 2026.']));
+    wrap.appendChild(el('p', { class: 'artifact-note' }, ['Artifacts are generated in this browser session and are not sent anywhere. The JSON file includes your answers and the scope you typed, so share it with that in mind. Email delivery was retired in December 2026.']));
 
     // What this is not
     wrap.appendChild(el('details', { class: 'not-panel' }, [
@@ -737,20 +917,114 @@
     ]);
   }
 
-  function buildTextReport(aggregateName, modes, inScope, constraining) {
+  var SCOPE_MAX = 120;
+
+  function cleanScope(value) {
+    return String(value == null ? '' : value).replace(/\s+/g, ' ').replace(/^ /, '').slice(0, SCOPE_MAX);
+  }
+
+  // Local calendar date, YYYY-MM-DD. A posture claim is time-stamped.
+  function todayStr() {
+    var d = new Date();
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  }
+
+  function resultMetaText() {
+    return 'Estimated on ' + todayStr() + (state.scopeLabel ? ' \u00B7 Scope: ' + state.scopeLabel.replace(/ $/, '') : '');
+  }
+
+  // Every answer the estimate rests on: openers in their fixed order (last
+  // revision wins), then bank questions in the order they were asked.
+  function answersList() {
+    var out = [];
+    var openers = currentOpeners();
+    DATA.questions.openers.forEach(function (def) {
+      var ans = openers[def.id];
+      if (!ans) return;
+      var keys = Array.isArray(ans.value) ? ans.value.slice() : [ans.value];
+      out.push({
+        id: def.id,
+        vector: def.primary_vector,
+        question: def.text,
+        answer_keys: keys.map(String),
+        answers: keys.map(function (k) { return optionLabel(def, k); }),
+        out_of_scope: !!ans.skip
+      });
+    });
+    state.steps.forEach(function (s) {
+      if (s.type !== 'bank') return;
+      var def = (DATA.questions.banks[s.vector] || []).find(function (q) { return q.id === s.qid; });
+      var opt = def && def.options[s.optIdx];
+      if (!opt) return;
+      out.push({
+        id: def.id,
+        vector: s.vector,
+        question: def.text,
+        answer_keys: [opt.key],
+        answers: [opt.label],
+        out_of_scope: false
+      });
+    });
+    return out;
+  }
+
+  function optionLabel(def, key) {
+    var opt = def.options.find(function (o) { return o.key === key; });
+    return opt ? opt.label : String(key);
+  }
+
+  function buildTextReport(snapshot) {
+    var modes = snapshot.modes;
+    var inScope = snapshot.inScope;
+    var constraining = snapshot.constraining;
     var lines = [];
-    lines.push('Aggregated Intelligence Posture (estimated): ' + aggregateName);
+    lines.push('Aggregated Intelligence Posture (estimated): ' + snapshot.aggregateName);
+    if (state.scopeLabel) lines.push('  Scope: ' + state.scopeLabel);
+    lines.push('  Date: ' + todayStr());
     lines.push('');
     VECTOR_ORDER.forEach(function (v) {
       var name = inScope[v] ? LEVEL_NAMES[modes[v]] : 'N/A';
       var bars = barStr(inScope[v] ? modes[v] : 0);
-      lines.push('  ' + pad(v + ':', 17) + pad(name, 14) + bars);
+      var d = snapshot.detail[v];
+      var conf = inScope[v]
+        ? (d.baselineDenied
+            ? '  baseline not confirmed' + (d.conflict ? ', capped from ' + LEVEL_NAMES[d.computedLevel] : '') + ', ' + d.questionsAsked + ' q'
+            : '  ' + pctStr(d.confidence) + ' likely, ' + d.questionsAsked + ' q' + (d.lowConfidence ? ', low confidence' : ''))
+        : '';
+      lines.push('  ' + pad(v + ':', 17) + pad(name, 14) + bars + conf);
     });
     lines.push('');
     lines.push('  Constraining vector: ' + (constraining.length ? constraining.join(', ') : 'n/a'));
+    constraining.forEach(function (v) {
+      var next = nextLevelEntry(v, modes[v]);
+      if (!next) return;
+      lines.push('  ' + v + ', to reach ' + next.name + ':');
+      (next.evidence || []).forEach(function (t) { lines.push('    - ' + t); });
+    });
     lines.push('');
+    if (snapshot.aggregate != null) {
+      lines.push('  Uncalibrated estimate, not a verified assertion. Read each level as accurate to within one level.');
+    }
+    var given = answersList();
+    if (given.length) {
+      lines.push('  Answers: ' + given.map(function (a) {
+        return a.id + '=' + a.answer_keys.join('+');
+      }).join(' '));
+    }
     lines.push('  Source: https://aiposture.org/assess/');
     return lines.join('\n');
+  }
+
+  function nextLevelArtifact(vector, snapshot) {
+    if (!snapshot.inScope[vector]) return null;
+    var next = nextLevelEntry(vector, snapshot.modes[vector]);
+    if (!next) return null;
+    return {
+      level: next.level,
+      level_name: LEVEL_NAMES[next.level],
+      evidence_checklist: Array.isArray(next.evidence) ? next.evidence.slice() : []
+    };
   }
 
   function buildJsonArtifact() {
@@ -767,7 +1041,16 @@
         level: snapshot.inScope[v] ? snapshot.modes[v] : null,
         level_name: snapshot.inScope[v] ? LEVEL_NAMES[snapshot.modes[v]] : 'N/A',
         posterior: snapshot.posteriors[v].map(function (x) { return Number(x.toFixed(6)); }),
-        evidence_checklist: rubricRow && Array.isArray(rubricRow.evidence) ? rubricRow.evidence.slice() : []
+        evidence_checklist: rubricRow && Array.isArray(rubricRow.evidence) ? rubricRow.evidence.slice() : [],
+        confidence: snapshot.detail[v].confidence == null ? null : Number(snapshot.detail[v].confidence.toFixed(6)),
+        level_basis: !snapshot.inScope[v] ? null : (snapshot.detail[v].baselineDenied ? 'baseline_rule' : 'estimate'),
+        low_confidence: snapshot.detail[v].lowConfidence,
+        answers_conflict: snapshot.detail[v].conflict,
+        capped_from: snapshot.detail[v].conflict
+          ? { level: snapshot.detail[v].computedLevel, level_name: LEVEL_NAMES[snapshot.detail[v].computedLevel] }
+          : null,
+        questions_asked: snapshot.detail[v].questionsAsked,
+        next_level: nextLevelArtifact(v, snapshot)
       };
     });
     return {
@@ -779,7 +1062,7 @@
       source: 'https://aiposture.org/assess/',
       estimate_label: 'estimated AI Posture',
       scope: {
-        label: state.scopeLabel || null
+        label: state.scopeLabel ? (state.scopeLabel.replace(/ $/, '') || null) : null
       },
       aggregate: {
         level: snapshot.aggregate,
@@ -787,13 +1070,15 @@
       },
       constraining_vectors: snapshot.constraining,
       vectors: vectors,
-      notice: 'This is an estimate, not a verified assertion.'
+      notice: 'This is an estimate, not a verified assertion.',
+      calibration_notice: CALIBRATION_NOTICE,
+      answers: answersList()
     };
   }
 
   function copyTextReport() {
     var snapshot = resultSnapshot();
-    var report = buildTextReport(snapshot.aggregateName, snapshot.modes, snapshot.inScope, snapshot.constraining);
+    var report = buildTextReport(snapshot);
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(report).catch(function () {
         alert('Copy failed. Select the summary text manually.');
@@ -816,9 +1101,22 @@
     URL.revokeObjectURL(url);
   }
 
+  // A printed result is a record: it carries the level meanings, the
+  // distributions and the answers even if those panels were left closed.
+  var printPanels = [];
+
+  function openPanelsForPrint() {
+    printPanels.forEach(function (panel) { panel.setAttribute('open', ''); });
+  }
+
   function printResult() {
     track('pdf_requested', { method: 'browser_print' });
+    openPanelsForPrint();
     window.print();
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('beforeprint', openPanelsForPrint);
   }
 
   function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
@@ -832,6 +1130,7 @@
   function startOver() {
     if (!confirm('Clear all answers and start over?')) return;
     state.steps = [];
+    state.scopeLabel = '';
     state.analytics.startedTracked = false;
     state.analytics.completedTracked = false;
     clearDraft();
@@ -870,7 +1169,8 @@
       loadAllData: loadAllData,
       loadDraft: loadDraft,
       submitProbe: submitProbe,
-      goBack: goBack
+      goBack: goBack,
+      openPanelsForPrint: openPanelsForPrint
     };
   }
 

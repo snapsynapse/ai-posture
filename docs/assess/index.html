@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
   <title>Experimental pre-assessment &mdash; AI Posture</title>
-  <meta name="description" content="Experimental Bayesian adaptive pre-assessment for the Aggregated Intelligence Posture framework. Three openers and up to five questions per in-scope vector. Client-side, no cookies.">
+  <meta name="description" content="Experimental Bayesian adaptive pre-assessment for the Aggregated Intelligence Posture framework. Three openers and up to five questions per in-scope vector, each explained in plain language. Client-side, no cookies.">
   <meta name="theme-color" content="#4f46e5">
   <link rel="canonical" href="https://aiposture.org/assess/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -92,6 +92,18 @@
       margin-bottom: 0.6rem;
     }
     .q-text { font-size: 1.25rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+    .q-help { font-size: 0.9rem; color: var(--text-muted); margin-top: 0.6rem; line-height: 1.5; }
+    .q-help strong { color: var(--text); font-weight: 600; }
+    .result-meta { font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem; overflow-wrap: anywhere; }
+    .answers-panel { margin: 1.5rem 0; font-size: 0.9rem; }
+    .answers-panel summary { cursor: pointer; font-weight: 700; }
+    .answers-panel ol { margin: 0.75rem 0 0 1.5rem; }
+    .answers-panel li { margin-bottom: 0.6rem; }
+    .answers-panel .answer-q { display: block; color: var(--text-muted); }
+    .answers-panel .answer-a { display: block; font-weight: 600; }
+    .artifact-scope { margin-bottom: 0.75rem; }
+    .artifact-scope label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .scope-input { width: 100%; max-width: 32rem; padding: 0.5rem 0.65rem; font: inherit; font-size: 0.95rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
 
     .options-wrap { border: none; padding: 0; }
     .option {
@@ -156,11 +168,26 @@
     .result-note { font-size: 0.9rem; color: var(--text-muted); max-width: 540px; margin: 0.5rem auto 0; }
 
     .vrows { margin-bottom: 1.5rem; }
-    .vrow { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem; font-family: var(--mono); font-size: 0.85rem; cursor: help; }
+    .vitem { margin-bottom: 0.7rem; }
+    .vrow { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.15rem; font-family: var(--mono); font-size: 0.85rem; }
+    .vmeta { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+    .vmeaning { font-size: 0.9rem; font-style: italic; margin: 0; }
+    .minimum-rule { margin-top: -0.75rem; }
+    .ladder-panel { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--text-muted); }
+    .ladder-panel summary { cursor: pointer; color: var(--text); }
+    .ladder h4 { font-size: 0.85rem; margin: 0.75rem 0 0.25rem; color: var(--text); }
+    .ladder ol { margin: 0 0 0 1.5rem; }
+    .ladder li.here { color: var(--text); font-weight: 600; }
+    .low-badge { font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem; border: 1px solid currentColor; border-radius: 999px; color: var(--text); white-space: nowrap; }
+    .result-note.calibration, .result-note.low-confidence { font-size: 0.85rem; }
+    .dist-panel { margin: 0 0 1.5rem; font-size: 0.85rem; color: var(--text-muted); }
+    .dist-panel summary { cursor: pointer; color: var(--text); }
+    .dist-panel ul { margin: 0.5rem 0 0 1.25rem; }
+    .evidence-block.next-level { border-left: 3px solid var(--accent); }
     .vrow .vlabel { width: 9em; color: var(--text-muted); }
     .vrow .vbar { flex: 1; height: 10px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
     .vrow .vbar > span { display: block; height: 100%; background: var(--accent); }
-    .vrow .vlevel { width: 6.5em; text-align: right; font-weight: 700; color: var(--text); }
+    .vrow .vlevel { width: 7em; text-align: right; font-weight: 700; color: var(--text); }
     .na-badge { font-size: 0.7rem; padding: 0.15rem 0.5rem; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); }
 
     .constraining { margin: 1rem 0 1.5rem; padding: 1rem; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 4px; font-size: 0.95rem; }
@@ -198,12 +225,16 @@
     @media (max-width: 640px) {
       header.hdr h1 { font-size: 1.5rem; }
       .q-text { font-size: 1.1rem; }
-      .vrow .vlabel { width: 7em; }
+      .vrow .vlabel { width: 8.75em; }
       .vrow .vlevel { width: 5.5em; }
     }
 
     @media print {
-      nav, .progress, footer, .q-actions, .artifact-actions, .artifact-note, .not-panel { display: none !important; }
+      nav, .progress, footer, .q-actions, .artifact-actions, .artifact-note, .artifact-scope, .not-panel { display: none !important; }
+      details > summary { list-style: none; }
+      details > summary::-webkit-details-marker { display: none; }
+      .evidence-block, .ladder, .answers-panel li, .vitem { break-inside: avoid; }
+      .result h3 { break-after: avoid; }
       body { background: #fff; color: #111827; }
       main { padding: 0; }
       .container { max-width: none; padding: 0; }
@@ -239,7 +270,7 @@
 <header class="hdr">
   <div class="container">
     <h1>Estimate your AI Posture</h1>
-    <p>Experimental. Likelihood tables are expert-elicited and not yet calibrated against verified outcomes.</p>
+    <p>Experimental. Likelihood tables are expert-elicited and were never calibrated against verified outcomes. Even if they were exactly right, the estimator would name the exact level for the middle levels only about seven times in ten: read a result as accurate to within one level.</p>
     <p>AI Posture has been Inactive since December 2026: stable and usable, no longer actively developed. This estimator still works and runs entirely in your browser; results are not stored or emailed. <a href="/#project-status">Project status</a>.</p>
   </div>
 </header>

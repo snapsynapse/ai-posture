@@ -110,3 +110,149 @@ test('selectNextQuestion returns a candidate from the remaining bank', () => {
 
   assert.ok(candidateIds.includes(next), 'next question should come from the remaining candidates');
 });
+
+// Engine 1.2.0 stopping guards ------------------------------------------------
+
+const QUESTIONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/assess/data/questions.json'), 'utf8'));
+
+function walkVector(B, vector, prior) {
+  const bank = QUESTIONS.banks[vector].map(q => q.id);
+  const out = [];
+  (function visit(posterior, answered) {
+    const ids = answered.map(a => a.qid);
+    const step = B.nextStep(vector, posterior, answered, bank, LIKELIHOODS);
+    if (step.done) { out.push({ posterior, answered: ids, steps: answered, reason: step.reason }); return; }
+    assert.ok(bank.includes(step.qid) && !ids.includes(step.qid), 'next question is unasked and from the bank');
+    const entry = LIKELIHOODS.questions[step.qid];
+    entry.options.forEach((_, optIdx) => {
+      visit(B.updatePosterior(posterior, entry, optIdx), answered.concat({ qid: step.qid, optIdx }));
+    });
+  })(prior, []);
+  return out;
+}
+
+function everyOpenerPrior(B) {
+  const priors = [];
+  for (const o1 of ['a', 'b', 'c', 'e']) {
+    for (const o2 of [['dk'], ['us_other'], ['eu'], ['eu', 'uk']]) {
+      for (const o3 of ['a', 'b', 'd']) {
+        priors.push(B.buildPriors({ O1: { value: o1 }, O2: { value: o2 }, O3: { value: o3 } }).priors);
+      }
+    }
+  }
+  return priors;
+}
+
+test('engine 1.2.0: the baseline question is asked first and an estimate needs two more answers', () => {
+  const B = loadBayes();
+  assert.equal(B.MIN_QUESTIONS, 2);
+  for (const priors of everyOpenerPrior(B)) {
+    for (const vector of B.VECTORS) {
+      for (const end of walkVector(B, vector, priors[vector])) {
+        const gate = B.GATE_QUESTIONS[vector];
+        assert.equal(end.answered[0], gate, `${vector} opened with ${end.answered[0]}`);
+        if (B.baselineDenied(vector, end.steps)) {
+          assert.deepEqual(end.answered, [gate], `${vector}: a denied baseline spends no further answers`);
+          assert.equal(end.reason, 'baseline');
+        } else {
+          assert.ok(end.answered.length >= 3, `${vector} estimated from ${end.answered.join(',')}`);
+        }
+        assert.ok(end.answered.length <= 5);
+      }
+    }
+  }
+});
+
+test('engine 1.2.0: Calibrating and Engineering are never reported without the baseline question', () => {
+  const B = loadBayes();
+  assert.deepEqual({ ...B.GATE_QUESTIONS }, { Infrastructure: 'I1', Regulation: 'R1', People: 'P1' });
+  for (const priors of everyOpenerPrior(B)) {
+    for (const vector of B.VECTORS) {
+      for (const end of walkVector(B, vector, priors[vector])) {
+        if (B.modeLevel(end.posterior) >= B.GATE_LEVEL) {
+          assert.ok(end.answered.includes(B.GATE_QUESTIONS[vector]),
+            `${vector} reported level ${B.modeLevel(end.posterior)} after ${end.answered.join(',')}`);
+        }
+      }
+    }
+  }
+});
+
+test('engine 1.2.0: a confident high posterior asks the baseline question, and a "no" pulls the level down', () => {
+  const B = loadBayes();
+  const bank = QUESTIONS.banks.Infrastructure.map(q => q.id);
+  let posterior = B.buildPriors({ O1: { value: 'e' }, O2: { value: ['eu'] }, O3: { value: 'd' } }).priors.Infrastructure;
+  posterior = B.updatePosterior(posterior, LIKELIHOODS.questions.I3, 0);
+  posterior = B.updatePosterior(posterior, LIKELIHOODS.questions.I5, 0);
+  assert.equal(B.modeLevel(posterior), 5);
+  assert.ok(B.maxProbability(posterior) >= B.STOP_THRESHOLD);
+
+  const answered = [{ qid: 'I3', optIdx: 0 }, { qid: 'I5', optIdx: 0 }];
+  const step = B.nextStep('Infrastructure', posterior, answered, bank, LIKELIHOODS);
+  assert.deepEqual({ ...step }, { done: false, qid: 'I1', reason: 'gate' });
+
+  const noScan = LIKELIHOODS.questions.I1.options.indexOf('c');
+  const after = B.updatePosterior(posterior, LIKELIHOODS.questions.I1, noScan);
+  assert.ok(after[5] < posterior[5], 'denying the baseline scan lowers the Engineering probability');
+
+  // Two strong answers still outweigh the denial in the posterior, so the
+  // engine caps the reported level and closes: nothing further can change it.
+  const denied = answered.concat({ qid: 'I1', optIdx: noScan });
+  assert.equal(B.modeLevel(after), 5);
+  assert.ok(B.maxProbability(after) >= B.STOP_THRESHOLD);
+  assert.equal(B.gateConflict('Infrastructure', after, denied), true);
+  assert.deepEqual({ ...B.nextStep('Infrastructure', after, denied, bank, LIKELIHOODS) }, { done: true, reason: 'baseline' });
+  assert.equal(B.gateConflict('Infrastructure', after, answered.concat({ qid: 'I1', optIdx: 0 })), false);
+
+  assert.deepEqual({ ...B.reportedLevel('Infrastructure', after, denied) }, { level: 1, computedLevel: 5, capped: true });
+  assert.deepEqual({ ...B.reportedLevel('Infrastructure', posterior, answered) }, { level: 5, computedLevel: 5, capped: false });
+});
+
+test('engine 1.2.0: on every path, a reported level above Perceiving has an affirmed baseline', () => {
+  const B = loadBayes();
+  assert.equal(B.CONFLICT_CAP_LEVEL, 1);
+  for (const priors of everyOpenerPrior(B)) {
+    for (const vector of B.VECTORS) {
+      for (const end of walkVector(B, vector, priors[vector])) {
+        const reported = B.reportedLevel(vector, end.posterior, end.steps);
+        if (reported.level < B.GATE_LEVEL) continue;
+        const gate = end.steps.find(s => s.qid === B.GATE_QUESTIONS[vector]);
+        assert.equal(gate.optIdx, 0, `${vector} reported level ${reported.level} on ${end.answered.join(',')}`);
+      }
+    }
+  }
+});
+
+test('engine 1.2.0: a denied baseline always reports Perceiving, at every computed level', () => {
+  const B = loadBayes();
+  assert.equal(B.GATE_LEVEL, 2);
+  for (const priors of everyOpenerPrior(B)) {
+    for (const vector of B.VECTORS) {
+      for (const end of walkVector(B, vector, priors[vector])) {
+        if (!B.baselineDenied(vector, end.steps)) continue;
+        assert.equal(B.reportedLevel(vector, end.posterior, end.steps).level, 1, `${vector} on ${end.answered.join(',')}`);
+      }
+    }
+  }
+  // Drafts saved by engine 1.1.0 can hold other answers before the baseline
+  // one, so the cap must hold whatever the posterior says.
+  for (const vector of B.VECTORS) {
+    for (let computed = 1; computed <= 5; computed++) {
+      const posterior = [0, 0, 0, 0, 0, 0];
+      posterior[computed] = 1;
+      for (const optIdx of [1, 2, 3]) {
+        const reported = B.reportedLevel(vector, posterior, [{ qid: B.GATE_QUESTIONS[vector], optIdx }]);
+        assert.deepEqual({ ...reported }, { level: 1, computedLevel: computed, capped: computed >= 2 });
+      }
+      const affirmed = B.reportedLevel(vector, posterior, [{ qid: B.GATE_QUESTIONS[vector], optIdx: 0 }]);
+      assert.deepEqual({ ...affirmed }, { level: computed, computedLevel: computed, capped: false });
+    }
+  }
+});
+
+test('engine 1.2.0: likelihood tables and priors are untouched by the stopping guards', () => {
+  const B = loadBayes();
+  assert.equal(B.VERSION, '1.2.0');
+  assert.equal(B.STOP_THRESHOLD, 0.70);
+  assert.equal(LIKELIHOODS.version, '1.0.0');
+});

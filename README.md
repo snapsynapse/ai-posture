@@ -8,7 +8,7 @@ The Aggregated Intelligence Posture framework. A way to reason about AI readines
 
 Watch the project record, number 19 in the [for the record playlist](https://youtube.com/playlist?list=PLD3ZryqTzRWY).
 
-Specification: final at v1.1.1. Site/documentation release: v1.1.4. Project status: Inactive ([repostatus.org](https://www.repostatus.org/#inactive)) since 2026-12-13; the framework has reached a stable, usable state and is no longer being actively developed. The site, specification, schemas, criteria, declaration viewer and browser pre-assessment stay online as a reference. To pick the project up again, read [RESTART.md](RESTART.md).
+Specification: final at v1.1.1. Site/documentation release: v1.1.5. Project status: Inactive ([repostatus.org](https://www.repostatus.org/#inactive)) since 2026-12-13; the framework has reached a stable, usable state and is no longer being actively developed. The site, specification, schemas, criteria, declaration viewer and browser pre-assessment stay online as a reference. To pick the project up again, read [RESTART.md](RESTART.md).
 
 - Canonical site: https://aiposture.org/
 - Specification: [SPEC.md](SPEC.md)
