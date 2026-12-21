@@ -37,8 +37,9 @@ runs no Actions: unarchive first. The steward declaration is historical and is n
   requests and main pushes: root, Worker and SHACL runtime suites. It deploys
   nothing. See README for SHACL test setup. Since 2026-12-21 the Pages source is
   "Deploy from a branch", `main` at `/docs` (`build_type: legacy`): the site is
-  published by GitHub's `pages-build-deployment` run, which waits for
-  required-reviewer approval on the `github-pages` environment. main has no
+  published by GitHub's `pages-build-deployment` run. The required-reviewer rule
+  on the `github-pages` environment was removed on 2026-12-21, so nothing waits for
+  approval: a push or merge to main publishes within minutes. main has no
   ruleset-required checks, so a push publishes whether or not the tests pass. See
   the 2026-12-21 addenda in `audits/2026-12-18-inactive-closeout-inventory.md`.
 
