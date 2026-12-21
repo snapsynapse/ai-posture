@@ -6,11 +6,11 @@ Roadmap and history for AI Posture work. Since 2026-09-22 AI Posture is maintain
 
 ## Current state
 
-The static site, canonical spec page, Bayesian adaptive pre-assessment, privacy page, terms page, OG image, result evidence checklist, verification handoff links, local JSON artifact, copyable summary, and browser print/save-PDF path are live. The optional delivered-artifact flow is also live: landing-page newsletter capture with double opt-in, on-request JSON artifact delivery by email, and the result-screen email field, all backed by the Cloudflare Worker at `api.aiposture.org`. Analytics QA is complete and the legal pages match deployed behavior.
+At closeout (December 2026) the static site, canonical spec page, Bayesian adaptive pre-assessment, privacy page, terms page, OG image, result evidence checklist, verification handoff links, local JSON artifact, copyable summary, and browser print/save-PDF path are live on GitHub Pages. The delivered-artifact flow (newsletter capture, JSON artifact delivery by email, the result-screen email field) and the Cloudflare Worker at `api.aiposture.org` behind it were retired and deleted in site release v1.1.4. There is no backend. The specification is final at v1.1.1. What remains of each item below is history, or a starting point under [RESTART.md](RESTART.md).
 
-Next: find a concrete application of the framework (beneficiary, task, decision it informs, useful output) and document one clearly labelled illustrative worked example. This is exploration, not product investment. First internal example: [worked example on the steward declaration](docs/research/worked-example-steward-declaration.md) (2026-09-23); an external case is still needed.
+Before closeout, the stated next step was to find a concrete application of the framework (beneficiary, task, decision it informs, useful output) and document one illustrative worked example. One internal example exists: [worked example on the steward declaration](docs/research/worked-example-steward-declaration.md) (2026-09-23). No external case was found.
 
-The v1.0.0 release shipped 2026-06-01: the spec is promoted to v1.0.0 (three-vector set locked) and the pre-assessment product, site, and agent surfaces all carry v1.0.0. The remaining roadmap is a native PDF decision (Item 3, deferred and non-blocking) and post-launch calibration work once real usage exists.
+The v1.0.0 release shipped 2026-06-01: the spec was promoted to v1.0.0 (three-vector set locked) and the pre-assessment product, site, and agent surfaces all carried v1.0.0.
 
 ## V1 remaining
 
@@ -337,7 +337,7 @@ Work when triggered:
 
 ### 11. Copy and semantic validation
 
-Status: open. Since 2026-09-22 also covers framework-first public copy that distinguishes the framework, the experimental pre-assessment, declarations and conformance checks, and demonstrated applications.
+Status: closed with the project, 2026-12. Was open. Since 2026-09-22 also covered framework-first public copy that distinguishes the framework, the experimental pre-assessment, declarations and conformance checks, and demonstrated applications.
 
 PRD reference: level name semantic validation.
 
@@ -398,7 +398,7 @@ Work remaining when re-opened:
 
 ### 14. AI-regulator format alignment watch
 
-Status: open watch.
+Status: closed with the project, 2026-12. Was an open watch; no one is watching.
 
 Watch for convergence in: EU AI Act conformance reporting tooling, ISO/IEC 42001 audit-format direction, NIST AI RMF crosswalks emitting machine-readable conformance.
 
@@ -507,6 +507,8 @@ Work remaining:
 - Keep total assessment length within the PRD's low-friction user expectation.
 
 ## Worker status (2026-09-23)
+
+Superseded 2026-12-19: the Worker `ai-posture-worker` and its D1 database `ai_posture` were deleted, with the two test records in it, and `api.aiposture.org` no longer resolves. The site now makes no promise of email or updates. The steward declaration that cited the Worker is marked historical. See the [closeout inventory](audits/2026-12-18-inactive-closeout-inventory.md). The September record below is kept as history.
 
 Decision: keep the Worker as is under the 2026-09-22 operating posture. Remote D1 read-only check on 2026-09-23: newsletter 0 rows; assessments 2 rows, both 2026-05-28 03:06-03:07 UTC (consistent with launch delivery testing), none retaining email; rate_limit 2 rows. No real-user delivery or subscriber is on record.
 
