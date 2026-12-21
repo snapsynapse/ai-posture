@@ -98,7 +98,7 @@ To run the assessment test suite:
 ```
 npm test
 ```
-The Pages workflow runs root, Worker and SHACL runtime tests on pull requests and main pushes. It uses Node 26 and Python 3.12. The Node suites need no dependency installation; SHACL uses the pinned test dependencies in `tests/requirements-shacl.txt`. Local `.agents` configuration is optional in clean checkouts. Since 2026-12-21 the site is published from the `main` branch's `docs/` folder by GitHub's own Pages build, which waits for approval on the `github-pages` environment; the workflow's deploy job applies only if the Pages source is set back to "GitHub Actions". See [RESTART.md](RESTART.md) Level 1 and the [closeout inventory](audits/2026-12-18-inactive-closeout-inventory.md).
+The test workflow (`.github/workflows/pages.yml`) runs root, Worker and SHACL runtime tests on pull requests and main pushes, and deploys nothing. It uses Node 26 and Python 3.12. The Node suites need no dependency installation; SHACL uses the pinned test dependencies in `tests/requirements-shacl.txt`. Local `.agents` configuration is optional in clean checkouts. Since 2026-12-21 the site is published from the `main` branch's `docs/` folder by GitHub's own Pages build, which waits for approval on the `github-pages` environment. See [RESTART.md](RESTART.md) Level 1 and the [closeout inventory](audits/2026-12-18-inactive-closeout-inventory.md).
 
 To install and run the separate SHACL runtime suite in an ignored local Python environment (Python 3.9 or later):
 

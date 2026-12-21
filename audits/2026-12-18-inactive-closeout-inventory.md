@@ -228,3 +228,9 @@ Cloudflare:
 - Public resolvers return Namecheap's nameservers for the domain. Whether the unused `aiposture.org` zone has been removed from the Cloudflare account was not confirmed from the repository side.
 
 Still not verified: a browser run of the published pre-assessment, the events PostHog receives from it, and whether the homepage video stays on itself at the end.
+
+## Addendum, 2026-12-21: workflow deploy job removed
+
+- Pull request 5 merged to main as `1efc546`. The push started two runs that both waited on the `github-pages` environment: `pages-build-deployment` 50857679774 and the workflow's `deploy` job in run 50857682862. The first approval attempt for the branch build left no approval on record; a second attempt was recorded, and 50857679774 published `1efc546`. Run 50857682862 was left unapproved.
+- Two waiting runs per push made it easy to approve the one that does not publish. The `deploy` job was removed from `.github/workflows/pages.yml`, which now only runs the test suites, and the workflow was renamed "Test". `tests/ci-workflow.test.js` asserts that the workflow holds no deploy job and no Pages permissions. The removed job is in `1efc546` for a restart that returns to the "GitHub Actions" source.
+- The required reviewer on `github-pages` is unchanged, so each branch build still needs one approval. main has no required checks, so the branch build publishes whether or not the test workflow passes.

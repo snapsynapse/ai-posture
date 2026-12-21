@@ -27,12 +27,9 @@ test('SEC-011 pull requests and main pushes run both suites in an unprivileged j
   assert.doesNotMatch(prefix + checks, /pages: write|id-token: write|secrets\./);
 });
 
-test('SEC-011 deployment requires successful tests and is restricted to main outside pull requests', () => {
-  const deploy = job('deploy');
-  assert.match(deploy, /needs: test/);
-  assert.match(deploy, /if: .*github\.ref == 'refs\/heads\/main'/);
-  assert.match(deploy, /if: .*github\.event_name != 'pull_request'/);
-  assert.match(deploy, /pages: write/);
-  assert.match(deploy, /id-token: write/);
-  assert.doesNotMatch(deploy, /always\(\)|continue-on-error/);
+test('the workflow deploys nothing: the site publishes from the main branch docs folder', () => {
+  // Since 2026-12-21 the Pages source is "Deploy from a branch"; GitHub's own build publishes.
+  assert.equal(job('deploy'), '');
+  assert.doesNotMatch(workflow, /pages: write|id-token: write|deploy-pages|upload-pages-artifact/);
+  assert.doesNotMatch(workflow, /environment:/);
 });
