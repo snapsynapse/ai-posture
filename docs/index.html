@@ -482,13 +482,14 @@
     <!-- Works as a plain link without JavaScript. With it, the click swaps in the player
          and nothing is requested from YouTube before that click.
          The player plays position 19 of the series playlist, so a re-cut is swapped on
-         YouTube and no link or video id on this page changes. The page names no single
-         cut. Only the stated length and the transcript below follow a re-cut. If
-         YouTube's player script does not load, the link to the playlist comes back. -->
+         YouTube and this page never changes. data-video-id is the cut the page shipped
+         with: the fallback when YouTube's player script does not load. The stated
+         length and the transcript below describe that cut. -->
     <a class="record-video" id="record-video"
        href="https://youtube.com/playlist?list=PLD3ZryqTzRWY"
        data-playlist-id="PLD3ZryqTzRWY"
        data-playlist-index="19"
+       data-video-id="s_SLc_bOX8M"
        data-video-title="AI Posture: for the record"
        aria-label="Play video: AI Posture: for the record (3 minutes 37 seconds)">
       <img src="/imgs/legacy-poster.jpg" width="1920" height="1080" alt="" loading="lazy">
@@ -691,8 +692,7 @@ Next review: 2026-10-20
 <script>
   // Record video. Plays position N of the series playlist (data-playlist-id, data-playlist-index,
   // counted from 1 as YouTube's playlist page numbers it), so a re-cut is swapped on YouTube
-  // without changing this page. No video id is kept here: if YouTube's player script does not
-  // load, the plain link to the playlist is put back.
+  // without changing this page. Falls back to data-video-id, the cut this page shipped with.
   (function () {
     var link = document.getElementById('record-video');
     if (!link) return;
@@ -702,9 +702,17 @@ Next review: 2026-10-20
       a.addEventListener('click', function () { if (transcript) transcript.open = true; });
     });
     var title = link.dataset.videoTitle;
+    function singleFrame() {
+      var frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(link.dataset.videoId) + '?autoplay=1&rel=0';
+      frame.title = title;
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      return frame;
+    }
     link.addEventListener('click', function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-      if (link.dataset.playerFailed) return;
       event.preventDefault();
       var holder = document.createElement('div');
       holder.className = 'record-video';
@@ -716,10 +724,9 @@ Next review: 2026-10-20
       function fallback() {
         if (done) return;
         done = true;
-        // Put the plain link back. A second click then follows it to the playlist.
-        holder.replaceWith(link);
-        link.dataset.playerFailed = 'true';
-        link.focus();
+        var frame = singleFrame();
+        holder.replaceChildren(frame);
+        frame.focus();
       }
       if (!list || !(at >= 0)) return fallback();
       var target = document.createElement('div');

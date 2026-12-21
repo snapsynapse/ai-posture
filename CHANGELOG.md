@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Record video: the homepage keeps a fallback video id again, `data-video-id`, set to the re-cut placed at playlist position 19 on 2026-12-21. v1.1.5 had removed it; it is restored to match the retired-page convention used across the portfolio's record pages. The player still follows the playlist position, so a re-cut needs no change for normal playback; the fallback applies only when YouTube's player script does not load. The recorded date stays removed and the README still links the homepage player.
+
 ## v1.1.5 release - 2026-12-21
 
 Estimator engine 1.2.0. A final pass on the experimental pre-assessment, made after the v1.1.4 closeout release by owner decision. The project stays Inactive; this is not a restart. No change to the normative specification (v1.1.1), the likelihood tables, the priors, the rubric or minimum-vector aggregation. Question text is unchanged; the question bank gains explanatory help text and reworded top answer options (bank version 1.1.0). This is a stopping-rule, reporting-rule and disclosure change, not a recalibration; the tables remain expert-elicited and uncalibrated.
