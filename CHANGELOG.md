@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Documentation pass, 2026-12-21. No behaviour, scoring, schema, analytics, privacy-notice or terms change.
+
+- Homepage: the estimator section says its tables were never calibrated, matching the pre-assessment page, and says no name or email is collected in place of "No personal identifiers", matching llms.txt and the privacy notice. Structured data `dateModified` moves to 2026-12-21.
+- llms.txt states the site release, v1.1.5.
+- README, PROJECT_CONTEXT and CONTRIBUTING note that Siteline has been Unsupported since December 2026 and no longer runs scans; CONTRIBUTING marks its hosted-site assessment step as unavailable. README notes that analytics does not start from a local copy.
+- RESTART lists two open items: the assistant guide still reads as active and describes an ongoing declaration review, and the terms page still links Siteline as a reference product.
+- Source comments in the estimator no longer use the retired abbreviation for the framework's name.
 - Record video: the homepage keeps a fallback video id again, `data-video-id`, set to the re-cut placed at playlist position 19 on 2026-12-21. v1.1.5 had removed it; it is restored to match the retired-page convention used across the portfolio's record pages. The player still follows the playlist position, so a re-cut needs no change for normal playback; the fallback applies only when YouTube's player script does not load. The recorded date stays removed and the README still links the homepage player.
 
 ## v1.1.5 release - 2026-12-21

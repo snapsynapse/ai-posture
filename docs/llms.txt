@@ -8,7 +8,7 @@ The spec is CC BY 4.0. Reference implementations are MIT. Stewardship and govern
 
 ## Status
 
-Project status: Inactive (repostatus.org) since 2026-12-13. The framework has reached a stable, usable state and is no longer being actively developed. It is free to adopt, fork and build on. The specification is final at v1.1.1. The site, schemas, criteria, declaration viewer and browser pre-assessment remain available. The newsletter and email delivery of estimates were retired in December 2026; the site has no API, database or email service. The steward is PAICE.work PBC.
+Project status: Inactive (repostatus.org) since 2026-12-13. The framework has reached a stable, usable state and is no longer being actively developed. It is free to adopt, fork and build on. The specification is final at v1.1.1. The site, schemas, criteria, declaration viewer and browser pre-assessment remain available. The newsletter and email delivery of estimates were retired in December 2026; the site has no API, database or email service. The steward is PAICE.work PBC. Site release: v1.1.5, 2026-12-21, a final pass on the experimental pre-assessment that did not reopen development.
 
 ## Concepts
 

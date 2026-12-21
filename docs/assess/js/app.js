@@ -1,4 +1,4 @@
-// AIP Pre-Assessment — UI runtime
+// AI Posture pre-assessment — UI runtime
 // Version: 1.2.0
 // Single-file vanilla JS. Depends on window.AIPostureBayes (bayes.js).
 
