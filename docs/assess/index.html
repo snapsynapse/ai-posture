@@ -156,7 +156,15 @@
     .result-note { font-size: 0.9rem; color: var(--text-muted); max-width: 540px; margin: 0.5rem auto 0; }
 
     .vrows { margin-bottom: 1.5rem; }
-    .vrow { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.4rem; font-family: var(--mono); font-size: 0.85rem; cursor: help; }
+    .vitem { margin-bottom: 0.7rem; }
+    .vrow { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.15rem; font-family: var(--mono); font-size: 0.85rem; }
+    .vmeta { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+    .low-badge { font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem; border: 1px solid currentColor; border-radius: 999px; color: var(--text); white-space: nowrap; }
+    .result-note.calibration, .result-note.low-confidence { font-size: 0.85rem; }
+    .dist-panel { margin: 0 0 1.5rem; font-size: 0.85rem; color: var(--text-muted); }
+    .dist-panel summary { cursor: pointer; color: var(--text); }
+    .dist-panel ul { margin: 0.5rem 0 0 1.25rem; }
+    .evidence-block.next-level { border-left: 3px solid var(--accent); }
     .vrow .vlabel { width: 9em; color: var(--text-muted); }
     .vrow .vbar { flex: 1; height: 10px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
     .vrow .vbar > span { display: block; height: 100%; background: var(--accent); }
@@ -198,7 +206,7 @@
     @media (max-width: 640px) {
       header.hdr h1 { font-size: 1.5rem; }
       .q-text { font-size: 1.1rem; }
-      .vrow .vlabel { width: 7em; }
+      .vrow .vlabel { width: 8.75em; }
       .vrow .vlevel { width: 5.5em; }
     }
 
@@ -239,7 +247,7 @@
 <header class="hdr">
   <div class="container">
     <h1>Estimate your AI Posture</h1>
-    <p>Experimental. Likelihood tables are expert-elicited and not yet calibrated against verified outcomes.</p>
+    <p>Experimental. Likelihood tables are expert-elicited and were never calibrated against verified outcomes. Even if they were exactly right, the estimator would name the exact level for the middle levels only about seven times in ten: read a result as accurate to within one level.</p>
     <p>AI Posture has been Inactive since December 2026: stable and usable, no longer actively developed. This estimator still works and runs entirely in your browser; results are not stored or emailed. <a href="/#project-status">Project status</a>.</p>
   </div>
 </header>

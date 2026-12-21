@@ -30,6 +30,49 @@ function isPlainObject(value) {
   return proto === null || Object.getPrototypeOf(proto) === null;
 }
 
+// Fields added by estimator engine 1.2.0 (2026-12). Optional so artifacts from
+// engines 1.0.0 and 1.1.0 stay valid; validated when present.
+const OPTIONAL_TOP_LEVEL_KEYS = ['calibration_notice'];
+const VECTOR_KEYS = ['in_scope', 'level', 'level_name', 'posterior', 'evidence_checklist'];
+const OPTIONAL_VECTOR_KEYS = ['confidence', 'low_confidence', 'answers_conflict', 'capped_from', 'questions_asked', 'next_level'];
+
+function hasKeys(value, required, optional) {
+  const actual = Object.keys(value);
+  return required.every((key) => actual.includes(key)) &&
+    actual.every((key) => required.includes(key) || optional.includes(key));
+}
+
+function has(value, key) {
+  return Object.prototype.hasOwnProperty.call(value, key);
+}
+
+function isValidNextLevel(value) {
+  if (value === null) return true;
+  return isPlainObject(value) &&
+    hasExactKeys(value, ['level', 'level_name', 'evidence_checklist']) &&
+    Number.isInteger(value.level) && value.level >= 2 && value.level <= 5 &&
+    value.level_name === LEVEL_NAMES[value.level] &&
+    isValidEvidenceChecklist(value.evidence_checklist);
+}
+
+function isValidVectorExtras(value) {
+  if (has(value, 'confidence') && value.confidence !== null &&
+      !(typeof value.confidence === 'number' && Number.isFinite(value.confidence) &&
+        value.confidence >= 0 && value.confidence <= 1)) return false;
+  if (has(value, 'low_confidence') && typeof value.low_confidence !== 'boolean') return false;
+  if (has(value, 'answers_conflict') && typeof value.answers_conflict !== 'boolean') return false;
+  if (has(value, 'capped_from') && value.capped_from !== null &&
+      !(isPlainObject(value.capped_from) && hasExactKeys(value.capped_from, ['level', 'level_name']) &&
+        Number.isInteger(value.capped_from.level) && value.capped_from.level >= 2 && value.capped_from.level <= 5 &&
+        value.capped_from.level_name === LEVEL_NAMES[value.capped_from.level])) return false;
+  // A cap is declared by both fields together or by neither.
+  if ((value.answers_conflict === true) !== (has(value, 'capped_from') && value.capped_from !== null)) return false;
+  if (has(value, 'questions_asked') &&
+      !(Number.isInteger(value.questions_asked) && value.questions_asked >= 0 && value.questions_asked <= 5)) return false;
+  if (has(value, 'next_level') && !isValidNextLevel(value.next_level)) return false;
+  return true;
+}
+
 function hasExactKeys(value, keys) {
   const actual = Object.keys(value).sort();
   const expected = keys.slice().sort();
@@ -95,7 +138,8 @@ function isValidConstrainingVectors(value) {
 
 function isValidVectorResult(value) {
   return isPlainObject(value) &&
-    hasExactKeys(value, ['in_scope', 'level', 'level_name', 'posterior', 'evidence_checklist']) &&
+    hasKeys(value, VECTOR_KEYS, OPTIONAL_VECTOR_KEYS) &&
+    isValidVectorExtras(value) &&
     typeof value.in_scope === 'boolean' &&
     isValidLevel(value.level) &&
     isValidLevelName(value.level_name) &&
@@ -126,7 +170,11 @@ function isCoherentEstimate(payload) {
       if (vector.level === null || vector.level_name !== LEVEL_NAMES[vector.level]) return false;
       if (!legacyPosterior && vector.posterior[0] !== 0) return false;
       // Export rounding can tie modes. Accept any tied maximum, not just the first.
-      if (vector.posterior[vector.level] !== Math.max(...vector.posterior)) return false;
+      // Engine 1.2.0 caps a conflicting vector at Perceiving: the posterior
+      // maximum then sits at capped_from, not at the reported level.
+      const modeAt = vector.answers_conflict === true ? vector.capped_from.level : vector.level;
+      if (vector.answers_conflict === true && vector.level !== 1) return false;
+      if (vector.posterior[modeAt] !== Math.max(...vector.posterior)) return false;
       inScope.push(name);
     }
   }
@@ -141,7 +189,8 @@ function isCoherentEstimate(payload) {
 
 export function isValidPayload(p) {
   return isPlainObject(p) &&
-    hasExactKeys(p, TOP_LEVEL_KEYS) &&
+    hasKeys(p, TOP_LEVEL_KEYS, OPTIONAL_TOP_LEVEL_KEYS) &&
+    (!has(p, 'calibration_notice') || (typeof p.calibration_notice === 'string' && p.calibration_notice.length > 0)) &&
     p.type === 'AI Posture Pre-Assessment Result' &&
     typeof p.version === 'string' &&
     p.version.length > 0 &&

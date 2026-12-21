@@ -1,15 +1,28 @@
 // AIP Pre-Assessment — Bayesian engine + prior construction
-// Version: 1.1.0
+// Version: 1.2.0
 // Pure functions. No DOM. No I/O. Easy to unit-test in isolation.
 
 (function (global) {
   'use strict';
 
-  var ENGINE_VERSION = '1.1.0';
+  var ENGINE_VERSION = '1.2.0';
   var LEVELS = [0, 1, 2, 3, 4, 5];
   var VECTORS = ['Infrastructure', 'Regulation', 'People'];
   var TILT_CAP = 0.10; // max 10% total probability mass moved per opener on a non-primary vector
   var STOP_THRESHOLD = 0.70;
+  // Engine 1.2.0 stopping guards. Neither changes a likelihood or a prior.
+  // A vector is not closed on the opener alone or on a single answer.
+  var MIN_QUESTIONS = 2;
+  // Levels are cumulative: every level from Assessing up presupposes the
+  // baseline artifact the first bank question asks about. Before a vector is
+  // closed at GATE_LEVEL or above, that question must have been answered.
+  var GATE_LEVEL = 2;
+  var GATE_QUESTIONS = { Infrastructure: 'I1', Regulation: 'R1', People: 'P1' };
+  // Level reported when the answers point at GATE_LEVEL or above but the
+  // baseline was not affirmed. The posterior is kept as computed; only the
+  // reported level is capped. Owner decisions, 2026-12-21: cap at Perceiving,
+  // and apply it to every level above Perceiving.
+  var CONFLICT_CAP_LEVEL = 1;
 
   // ---------------------------------------------------------------------------
   // Priors (initial distribution over levels 0..5 per vector, before bank questions).
@@ -324,6 +337,79 @@
     return false;
   }
 
+  function maxProbability(posterior) {
+    var max = 0;
+    for (var i = 0; i < posterior.length; i++) if (posterior[i] > max) max = posterior[i];
+    return max;
+  }
+
+  // True when the baseline question was answered with anything other than
+  // its first option ("Yes, ... exists"): no, in progress, or not sure.
+  //   answered: [{ qid, optIdx }, ...]
+  function baselineDenied(vector, answered) {
+    var gate = GATE_QUESTIONS[vector];
+    if (!gate) return false;
+    for (var i = 0; i < answered.length; i++) {
+      if (answered[i].qid === gate) return answered[i].optIdx !== 0;
+    }
+    return false;
+  }
+
+  // True when the answers point at GATE_LEVEL or above but the baseline was
+  // not affirmed. Strong answers elsewhere can outweigh that one in the
+  // posterior, so the engine does not settle it silently: reportedLevel()
+  // caps it.
+  function gateConflict(vector, posterior, answered) {
+    return modeLevel(posterior) >= GATE_LEVEL && baselineDenied(vector, answered);
+  }
+
+  // The level a vector reports: the posterior mode, unless the answers
+  // conflict, in which case it is capped at CONFLICT_CAP_LEVEL.
+  // Returns { level, computedLevel, capped }.
+  function reportedLevel(vector, posterior, answered) {
+    var computed = modeLevel(posterior);
+    var capped = gateConflict(vector, posterior, answered || []);
+    return { level: capped ? CONFLICT_CAP_LEVEL : computed, computedLevel: computed, capped: capped };
+  }
+
+  // Decide what a vector's bank does next.
+  //   posterior: current distribution for the vector
+  //   answered:  [{ qid, optIdx }, ...] already answered for it, in order
+  //   bankIds:   every question id in the vector's bank
+  // Returns { done: true, reason } or { done: false, qid, reason } where
+  // reason is 'exhausted' | 'confident' | 'baseline' | 'minimum' |
+  // 'uncertain' | 'gate'. Once the baseline is denied the reported level is
+  // Perceiving whatever else is answered, so the bank closes ('baseline').
+  function nextStep(vector, posterior, answered, bankIds, likelihoods) {
+    var asked = {};
+    var answeredIds = [];
+    for (var i = 0; i < answered.length; i++) {
+      asked[answered[i].qid] = true;
+      answeredIds.push(answered[i].qid);
+    }
+    var remaining = [];
+    for (var j = 0; j < bankIds.length; j++) if (!asked[bankIds[j]]) remaining.push(bankIds[j]);
+    if (remaining.length === 0) return { done: true, reason: 'exhausted' };
+
+    var confident = maxProbability(posterior) >= STOP_THRESHOLD;
+    var reason = null;
+    if (answeredIds.length < MIN_QUESTIONS) reason = 'minimum';
+    else if (baselineDenied(vector, answered)) return { done: true, reason: 'baseline' };
+    else if (!confident) reason = 'uncertain';
+    if (reason) {
+      var qid = selectNextQuestion(posterior, remaining, likelihoods);
+      if (qid == null) return { done: true, reason: 'exhausted' };
+      return { done: false, qid: qid, reason: reason };
+    }
+
+    var gate = GATE_QUESTIONS[vector];
+    if (gate && !asked[gate] && remaining.indexOf(gate) >= 0 &&
+        likelihoods.questions[gate] && modeLevel(posterior) >= GATE_LEVEL) {
+      return { done: false, qid: gate, reason: 'gate' };
+    }
+    return { done: true, reason: 'confident' };
+  }
+
   // AIP aggregate: min over in-scope vector modes. N/A vectors excluded.
   // If a vector is skip'd (L0 enforced), it is NOT in-scope and excluded.
   function aggregateAIPosture(modes, inScope) {
@@ -344,6 +430,9 @@
     LEVELS: LEVELS,
     VECTORS: VECTORS,
     STOP_THRESHOLD: STOP_THRESHOLD,
+    MIN_QUESTIONS: MIN_QUESTIONS,
+    GATE_LEVEL: GATE_LEVEL,
+    GATE_QUESTIONS: GATE_QUESTIONS,
     BASE_PRIOR: BASE_PRIOR,
     // math
     normalize: normalize,
@@ -360,6 +449,12 @@
     replayVector: replayVector,
     modeLevel: modeLevel,
     shouldStop: shouldStop,
+    maxProbability: maxProbability,
+    nextStep: nextStep,
+    gateConflict: gateConflict,
+    baselineDenied: baselineDenied,
+    reportedLevel: reportedLevel,
+    CONFLICT_CAP_LEVEL: CONFLICT_CAP_LEVEL,
     aggregateAIPosture: aggregateAIPosture
   };
 

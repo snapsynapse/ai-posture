@@ -57,7 +57,12 @@
         "People": { "$ref": "#/$defs/vector_result" }
       }
     },
-    "notice": { "const": "This is an estimate, not a verified assertion." }
+    "notice": { "const": "This is an estimate, not a verified assertion." },
+    "calibration_notice": {
+      "description": "Engine 1.2.0 and later. Plain-language statement of the estimator's calibration limits.",
+      "type": "string",
+      "minLength": 1
+    }
   },
   "$defs": {
     "vector_result": {
@@ -80,6 +85,60 @@
         "evidence_checklist": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
+        },
+        "confidence": {
+          "description": "Engine 1.2.0 and later. Posterior probability of the reported level; null when out of scope or when the level is capped.",
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "low_confidence": {
+          "description": "Engine 1.2.0 and later. True when the bank was exhausted with no level at or above 0.70, or when answers_conflict is true.",
+          "type": "boolean"
+        },
+        "answers_conflict": {
+          "description": "Engine 1.2.0 and later. True when the answers point at Assessing or above although the baseline question (I1, R1 or P1) was not answered yes. The reported level is then capped at Perceiving (1) and is not the highest entry in posterior.",
+          "type": "boolean"
+        },
+        "capped_from": {
+          "description": "Engine 1.2.0 and later. The level the posterior pointed at before the cap; null unless answers_conflict is true.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["level", "level_name"],
+              "properties": {
+                "level": { "type": "integer", "minimum": 2, "maximum": 5 },
+                "level_name": { "type": "string", "enum": ["Assessing", "Integrating", "Calibrating", "Engineering"] }
+              }
+            }
+          ]
+        },
+        "questions_asked": {
+          "description": "Engine 1.2.0 and later. Bank questions answered for this vector, openers excluded.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "next_level": {
+          "description": "Engine 1.2.0 and later. Evidence the next level requires; null when out of scope or at Engineering.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["level", "level_name", "evidence_checklist"],
+              "properties": {
+                "level": { "type": "integer", "minimum": 2, "maximum": 5 },
+                "level_name": { "type": "string", "enum": ["Assessing", "Integrating", "Calibrating", "Engineering"] },
+                "evidence_checklist": {
+                  "type": "array",
+                  "items": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          ]
         }
       }
     }
