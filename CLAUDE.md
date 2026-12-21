@@ -33,13 +33,13 @@ runs no Actions: unarchive first. The steward declaration is historical and is n
   for the former newsletter signup and artifact delivery. Its tests still run in CI.
 - Tests: Node's built-in `node --test` (no Jest/Mocha).
 - CI: `.github/workflows/pages.yml` runs Node 26 and Python 3.12 tests for pull
-  requests and main pushes. Its main-only Pages deployment depends on root, Worker
-  and SHACL runtime suites and on required-reviewer approval in the `github-pages`
-  environment. See README for SHACL test setup. Since 2026-12-21 the Pages source is
+  requests and main pushes: root, Worker and SHACL runtime suites. It deploys
+  nothing. See README for SHACL test setup. Since 2026-12-21 the Pages source is
   "Deploy from a branch", `main` at `/docs` (`build_type: legacy`): the site is
-  published by GitHub's `pages-build-deployment` run, which waits for the same
-  `github-pages` approval. main has no ruleset-required checks. See the 2026-12-21
-  addendum in `audits/2026-12-18-inactive-closeout-inventory.md`.
+  published by GitHub's `pages-build-deployment` run, which waits for
+  required-reviewer approval on the `github-pages` environment. main has no
+  ruleset-required checks, so a push publishes whether or not the tests pass. See
+  the 2026-12-21 addenda in `audits/2026-12-18-inactive-closeout-inventory.md`.
 
 ## Directory layout
 
